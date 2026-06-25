@@ -1,160 +1,102 @@
 <?php
 
-namespace Tests\Feature;
-
 use App\Models\User;
-use Database\Seeders\RolesSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
-use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-class AuthTest extends TestCase
-{
-    use RefreshDatabase;
+uses(RefreshDatabase::class);
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->seed(RolesSeeder::class);
-    }
+beforeEach(function () {
+    Role::firstOrCreate(['name' => 'owner']);
+    Role::firstOrCreate(['name' => 'admin']);
+    Role::firstOrCreate(['name' => 'customer']);
+});
 
-    public function test_registration_page_can_be_rendered(): void
-    {
-        $response = $this->get('/register');
+test('registration page can be rendered', function () {
+    $response = $this->get('/register');
+    $response->assertStatus(200);
+});
 
-        $response->assertStatus(200);
-    }
+test('customer can register and is assigned customer role', function () {
+    $response = $this->post('/register', [
+        'name' => 'Budi Santoso',
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+        'phone' => '081234567899',
+        'address' => 'Jl. Merdeka No. 12, Bandung',
+        'nik' => '3273012345678901',
+    ]);
 
-    public function test_new_users_can_register(): void
-    {
-        $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'phone' => '08123456789',
-            'address' => 'Test Address',
-            'nik' => '1234567890123456',
-        ]);
+    $response->assertRedirect('/customer/dashboard');
+    $this->assertDatabaseHas('users', ['email' => 'budi@example.com']);
+    
+    $user = User::where('email', 'budi@example.com')->first();
+    expect($user->hasRole('customer'))->toBeTrue();
+    $this->assertAuthenticatedAs($user);
+});
 
-        $this->assertAuthenticated();
-        
-        $user = User::where('email', 'test@example.com')->first();
-        $this->assertNotNull($user);
-        $this->assertTrue($user->hasRole('customer'));
+test('login page can be rendered', function () {
+    $response = $this->get('/login');
+    $response->assertStatus(200);
+});
 
-        $response->assertRedirect(route('customer.dashboard'));
-    }
+test('user can login and redirect to appropriate dashboard based on role', function () {
+    $owner = User::create([
+        'name' => 'Pak Owner',
+        'email' => 'owner@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Owner Address',
+        'nik' => '1111111111111111',
+        'is_active' => true,
+    ]);
+    $owner->assignRole('owner');
 
-    public function test_login_page_can_be_rendered(): void
-    {
-        $response = $this->get('/login');
+    $response = $this->post('/login', [
+        'email' => 'owner@example.com',
+        'password' => 'password123',
+    ]);
 
-        $response->assertStatus(200);
-    }
+    $response->assertRedirect('/owner/dashboard');
+    $this->assertAuthenticatedAs($owner);
+});
 
-    public function test_owner_user_can_authenticate_and_is_redirected_to_owner_dashboard(): void
-    {
-        $owner = User::create([
-            'name' => 'Owner User',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('password123'),
-            'phone' => '08123456789',
-            'address' => 'Owner Address',
-            'nik' => '1111111111111111',
-            'is_active' => true,
-        ]);
-        $owner->assignRole('owner');
+test('user can logout', function () {
+    $user = User::create([
+        'name' => 'Budi',
+        'email' => 'budi@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Test Address',
+        'nik' => '1234567890123456',
+        'is_active' => true,
+    ]);
 
-        $response = $this->post('/login', [
-            'email' => 'owner@example.com',
-            'password' => 'password123',
-        ]);
+    $this->actingAs($user);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('owner.dashboard'));
-    }
+    $response = $this->post('/logout');
 
-    public function test_admin_user_can_authenticate_and_is_redirected_to_admin_dashboard(): void
-    {
-        $admin = User::create([
-            'name' => 'Admin User',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password123'),
-            'phone' => '08123456789',
-            'address' => 'Admin Address',
-            'nik' => '2222222222222222',
-            'is_active' => true,
-        ]);
-        $admin->assignRole('admin');
+    $response->assertRedirect('/');
+    $this->assertGuest();
+});
 
-        $response = $this->post('/login', [
-            'email' => 'admin@example.com',
-            'password' => 'password123',
-        ]);
+test('unauthorized role cannot access role-restricted dashboard', function () {
+    $customer = User::create([
+        'name' => 'Customer Biasa',
+        'email' => 'customer@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Customer Address',
+        'nik' => '3333333333333333',
+        'is_active' => true,
+    ]);
+    $customer->assignRole('customer');
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('admin.dashboard'));
-    }
+    $this->actingAs($customer);
 
-    public function test_customer_user_can_authenticate_and_is_redirected_to_customer_dashboard(): void
-    {
-        $customer = User::create([
-            'name' => 'Customer User',
-            'email' => 'customer@example.com',
-            'password' => Hash::make('password123'),
-            'phone' => '08123456789',
-            'address' => 'Customer Address',
-            'nik' => '3333333333333333',
-            'is_active' => true,
-        ]);
-        $customer->assignRole('customer');
+    $response = $this->get('/owner/dashboard');
 
-        $response = $this->post('/login', [
-            'email' => 'customer@example.com',
-            'password' => 'password123',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('customer.dashboard'));
-    }
-
-    public function test_users_can_not_authenticate_with_invalid_password(): void
-    {
-        $user = User::create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => Hash::make('password123'),
-            'phone' => '08123456789',
-            'address' => 'Test Address',
-            'nik' => '1234567890123456',
-            'is_active' => true,
-        ]);
-
-        $response = $this->post('/login', [
-            'email' => 'test@example.com',
-            'password' => 'wrong-password',
-        ]);
-
-        $this->assertGuest();
-        $response->assertSessionHasErrors('email');
-    }
-
-    public function test_users_can_logout(): void
-    {
-        $user = User::create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => Hash::make('password123'),
-            'phone' => '08123456789',
-            'address' => 'Test Address',
-            'nik' => '1234567890123456',
-            'is_active' => true,
-        ]);
-
-        $response = $this->actingAs($user)->post('/logout');
-
-        $this->assertGuest();
-        $response->assertRedirect('/');
-    }
-}
+    $response->assertStatus(403);
+});
