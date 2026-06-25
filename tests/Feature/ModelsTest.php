@@ -71,6 +71,7 @@ class ModelsTest extends TestCase
             'booking_id' => $booking->id,
             'status' => 'active',
             'agreed_return_date' => '2026-07-03',
+            'late_fee_per_day' => 50000.00,
         ]);
 
         $document = ContractDocument::create([
@@ -147,6 +148,10 @@ class ModelsTest extends TestCase
             'model' => 'Avanza',
             'year' => 2022,
             'license_plate' => 'B 1234 CD',
+            'color' => 'Black',
+            'transmission' => 'automatic',
+            'seat_capacity' => 7,
+            'fuel_type' => 'gasoline',
             'price_per_day' => 350000.00,
             'status' => 'available',
         ]);
@@ -156,6 +161,8 @@ class ModelsTest extends TestCase
             'vehicle_id' => $vehicle->id,
             'user_id' => $user->id,
             'customer_name' => 'John Doe',
+            'customer_phone' => '08123456789',
+            'customer_email' => 'john@example.com',
             'start_date' => '2026-07-01',
             'end_date' => '2026-07-03',
             'total_days' => 2,
@@ -170,6 +177,7 @@ class ModelsTest extends TestCase
             'booking_id' => $booking->id,
             'status' => 'active',
             'agreed_return_date' => '2026-07-03',
+            'late_fee_per_day' => 50000.00,
         ]);
 
         $this->assertEquals($vehicle->id, $booking->vehicle->id);
@@ -180,11 +188,21 @@ class ModelsTest extends TestCase
 
     public function test_rental_contract_and_document_relationships(): void
     {
+        $user = User::create([
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
         $vehicle = Vehicle::create([
             'brand' => 'Toyota',
             'model' => 'Avanza',
             'year' => 2022,
             'license_plate' => 'B 1234 CD',
+            'color' => 'Black',
+            'transmission' => 'automatic',
+            'seat_capacity' => 7,
+            'fuel_type' => 'gasoline',
             'price_per_day' => 350000.00,
             'status' => 'available',
         ]);
@@ -193,6 +211,8 @@ class ModelsTest extends TestCase
             'booking_number' => 'BK-0001',
             'vehicle_id' => $vehicle->id,
             'customer_name' => 'John Doe',
+            'customer_phone' => '08123456789',
+            'customer_email' => 'john@example.com',
             'start_date' => '2026-07-01',
             'end_date' => '2026-07-03',
             'total_days' => 2,
@@ -206,6 +226,7 @@ class ModelsTest extends TestCase
             'booking_id' => $booking->id,
             'status' => 'active',
             'agreed_return_date' => '2026-07-03',
+            'late_fee_per_day' => 50000.00,
         ]);
 
         $document = ContractDocument::create([
@@ -213,6 +234,7 @@ class ModelsTest extends TestCase
             'document_type' => 'ktp',
             'file_path' => 'documents/ktp.pdf',
             'file_name' => 'ktp.pdf',
+            'uploaded_by' => $user->id,
         ]);
 
         $this->assertEquals($booking->id, $contract->booking->id);
