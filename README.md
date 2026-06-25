@@ -1,66 +1,156 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Maju Jaya Rental — Sistem Manajemen Rental Mobil
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Maju Jaya Rental adalah aplikasi manajemen rental mobil berbasis web monolitik premium yang dirancang menggunakan desain estetika **Neo Brutalism** yang unik dan mencolok. Aplikasi ini dikembangkan untuk memudahkan pengelolaan kendaraan, pemesanan, pembuatan kontrak rental secara otomatis dengan fitur unggah dokumen jaminan, pengelolaan staff, serta visualisasi dashboard pendapatan dan status operasional kendaraan.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Teknologi yang Digunakan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Backend (Laravel 12)
+*   **Framework:** Laravel 12.x
+*   **Database:** PostgreSQL (produksi & pengembangan)
+*   **WebSocket:** Laravel Reverb (untuk notifikasi real-time)
+*   **PDF Generator:** barryvdh/laravel-dompdf (untuk ekspor dokumen kontrak sewa)
+*   **Authorization:** Spatie Laravel-Permission v8 (mengelola hak akses Owner, Admin, dan Customer)
+*   **Testing:** Pest PHP v3 + Pest Laravel Plugin
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Frontend (Vue.js 3 & Inertia.js)
+*   **Architecture:** Inertia.js (monolith coupling)
+*   **Framework:** Vue.js 3 (Composition API)
+*   **UI Components:** PrimeVue v4 + `@primeuix/themes` (Aura theme preset)
+*   **CSS Styling:** Vanilla CSS + Tailwind CSS v4 (layout & utilities)
+*   **Animations:** `@vueuse/motion` (untuk animasi micro-interactions dan page transitions)
+*   **Icons:** PrimeIcons
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ✨ Fitur-Fitur Utama
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1.  **Sistem Booking Flow Dinamis:**
+    *   Landing page interaktif untuk guest maupun customer terdaftar.
+    *   Simulasi harga rental & kalkulator denda keterlambatan secara transparan sebelum booking dibuat.
+2.  **Manajemen Kendaraan (CRUD & Foto):**
+    *   Spesifikasi kendaraan lengkap (nomor STNK, nomor mesin, nomor rangka, tipe transmisi, tipe bahan bakar, harga sewa per hari, dll.).
+    *   Mendukung galeri foto kendaraan hingga maksimal 5 foto per mobil.
+3.  **Manajemen Kontrak Otomatis:**
+    *   Kontrak rental otomatis diterbitkan saat booking dikonfirmasi.
+    *   Pengunggahan dokumen jaminan (KTP/KK) dan foto unit sebelum diserahkan (*pre-handover*, maksimal 10 foto) serta setelah dikembalikan (*post-return*, maksimal 10 foto).
+    *   Ekspor kontrak rental langsung ke format PDF resmi lengkap dengan kop surat nama rental.
+4.  **Dashboard Analytics (Owner & Admin):**
+    *   Dashboard Owner: Statistik pendapatan, grafik perkembangan pendapatan bulanan, status pemanfaatan armada mobil.
+    *   Dashboard Admin: Informasi booking hari ini, kontrak aktif berjalan, unit yang terlambat dikembalikan (*overdue alert*).
+5.  **Manajemen Staff & Customer:**
+    *   Pengelolaan karyawan (hanya oleh Owner) dilengkapi dengan pencatatan log aktivitas admin/staff.
+    *   Pengelolaan customer login maupun guest.
+6.  **Pengaturan Sistem Terpusat:**
+    *   Pengaturan denda keterlambatan flat per hari (default: Rp 50.000,00).
+    *   Pengaturan nama rental, nomor telepon, alamat, dan logo kop surat kontrak sewa.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 🛠️ Persyaratan Sistem (System Requirements)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Sebelum menjalankan proyek ini, pastikan mesin Anda telah terpasang:
+*   PHP >= 8.2 (dengan ekstensi `pdo_pgsql`, `sqlite3`, `pdo_sqlite` untuk testing)
+*   Composer >= 2.x
+*   Node.js >= 20.x & NPM
+*   PostgreSQL Database Server
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## 📦 Panduan Instalasi & Konfigurasi
 
-## Contributing
+Ikuti langkah-langkah di bawah ini untuk menjalankan proyek ini secara lokal:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Clone Repositori
+```bash
+git clone https://github.com/abdlazz00/maju-jaya-rental.git
+cd maju-jaya-rental
+```
 
-## Code of Conduct
+### 2. Install Dependensi PHP (Composer)
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Install Dependensi JavaScript (NPM)
+```bash
+npm install
+```
 
-## Security Vulnerabilities
+### 4. Konfigurasi Environment File
+Salin file `.env.example` menjadi `.env`:
+```bash
+cp .env.example .env
+```
+Buka file `.env` yang baru dibuat dan sesuaikan konfigurasi database PostgreSQL Anda:
+```ini
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=nama_database_anda
+DB_USERNAME=username_postgres_anda
+DB_PASSWORD=password_postgres_anda
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 5. Generate Application Key
+```bash
+php artisan key:generate
+```
 
-## License
+### 6. Create Storage Symlink
+Buat tautan simbolis ke folder upload file:
+```bash
+php artisan storage:link
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 7. Jalankan Migrasi & Seeding Database
+Lakukan migrasi tabel database sekaligus memuat data awal (Roles, Akun Owner, dan default Settings):
+```bash
+php artisan migrate --seed
+```
+*   **Default Owner Account:**
+    *   **Email:** `owner@majujayarental.com`
+    *   **Password:** `password`
+
+### 8. Jalankan WebSocket Server (Reverb)
+*(Opsional - Jalankan ini jika ingin mengaktifkan notifikasi real-time)*
+```bash
+php artisan reverb:start
+```
+
+### 9. Jalankan Development Server
+Jalankan dev server secara konkuren (menjalankan server Laravel PHP dan compiler Vite JS secara bersamaan):
+```bash
+npm run dev
+```
+Aplikasi kini dapat diakses melalui browser Anda di URL: **`http://localhost:8000`**.
+
+---
+
+## 🧪 Menjalankan Pengujian (Testing)
+
+Proyek ini dilengkapi dengan 24 feature & unit tests menggunakan **Pest PHP** untuk menjamin kestabilan modul autentikasi, model relasi, dan middleware pengaman peran.
+
+Jalankan perintah berikut untuk mengeksekusi semua pengujian:
+```bash
+php artisan test
+```
+
+---
+
+## 🗂️ Struktur Folder Fitur (Feature-Based Structure)
+
+Aplikasi ini menggunakan pengelompokkan folder berbasis modul fitur (*feature-based*), baik di sisi Backend maupun Frontend, untuk skalabilitas kode yang lebih rapi:
+*   `app/Http/Controllers/Auth/` — Logika autentikasi.
+*   `resources/js/features/` — Berisi modul tampilan frontend:
+    *   `auth/` — Halaman Login & Register.
+    *   `landing/` — Halaman Landing Page publik.
+    *   `dashboard/` — Halaman Dashboard (Owner, Admin, Customer).
+    *   `vehicles/`, `bookings/`, `contracts/`, `customers/`, `staff/`, `settings/` — Struktur siap pakai untuk sprint berikutnya.
+*   `resources/js/shared/` — Layout, komponen, dan utility global.
+
+---
+
+## 📝 Lisensi
+Proyek ini dilisensikan di bawah [MIT License](LICENSE).
