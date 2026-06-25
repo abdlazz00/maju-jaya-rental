@@ -20,11 +20,11 @@ class ContractDocument extends Model
 
     public function contract(): BelongsTo
     {
-        return $this->belongsTo(RentalContract::class);
+        return $this->belongsTo(RentalContract::class)->withTrashed();
     }
 
     public function uploader(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'uploaded_by');
+        return $this->belongsTo(User::class, 'uploaded_by')->withTrashed();
     }
 }

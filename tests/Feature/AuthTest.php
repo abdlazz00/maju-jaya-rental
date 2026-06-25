@@ -162,3 +162,24 @@ test('unauthorized role cannot access role-restricted dashboard', function () {
 
     $response->assertStatus(403);
 });
+
+test('deactivated user cannot authenticate', function () {
+    $deactivated = User::create([
+        'name' => 'Deactivated User',
+        'email' => 'inactive@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Inactive Address',
+        'nik' => '9999999999999999',
+        'is_active' => false,
+    ]);
+    $deactivated->assignRole('customer');
+
+    $response = $this->post('/login', [
+        'email' => 'inactive@example.com',
+        'password' => 'password123',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('email');
+});
