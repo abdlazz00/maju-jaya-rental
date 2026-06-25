@@ -42,7 +42,7 @@ test('login page can be rendered', function () {
     $response->assertStatus(200);
 });
 
-test('user can login and redirect to appropriate dashboard based on role', function () {
+test('owner user can authenticate and is redirected to owner dashboard', function () {
     $owner = User::create([
         'name' => 'Pak Owner',
         'email' => 'owner@example.com',
@@ -61,6 +61,68 @@ test('user can login and redirect to appropriate dashboard based on role', funct
 
     $response->assertRedirect('/owner/dashboard');
     $this->assertAuthenticatedAs($owner);
+});
+
+test('admin user can authenticate and is redirected to admin dashboard', function () {
+    $admin = User::create([
+        'name' => 'Admin User',
+        'email' => 'admin@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Admin Address',
+        'nik' => '2222222222222222',
+        'is_active' => true,
+    ]);
+    $admin->assignRole('admin');
+
+    $response = $this->post('/login', [
+        'email' => 'admin@example.com',
+        'password' => 'password123',
+    ]);
+
+    $response->assertRedirect('/admin/dashboard');
+    $this->assertAuthenticatedAs($admin);
+});
+
+test('customer user can authenticate and is redirected to customer dashboard', function () {
+    $customer = User::create([
+        'name' => 'Customer User',
+        'email' => 'customer@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Customer Address',
+        'nik' => '3333333333333333',
+        'is_active' => true,
+    ]);
+    $customer->assignRole('customer');
+
+    $response = $this->post('/login', [
+        'email' => 'customer@example.com',
+        'password' => 'password123',
+    ]);
+
+    $response->assertRedirect('/customer/dashboard');
+    $this->assertAuthenticatedAs($customer);
+});
+
+test('users can not authenticate with invalid password', function () {
+    $user = User::create([
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => Hash::make('password123'),
+        'phone' => '08123456789',
+        'address' => 'Test Address',
+        'nik' => '1234567890123456',
+        'is_active' => true,
+    ]);
+
+    $response = $this->post('/login', [
+        'email' => 'test@example.com',
+        'password' => 'wrong-password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('email');
 });
 
 test('user can logout', function () {
