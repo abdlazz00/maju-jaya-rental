@@ -31,8 +31,14 @@ class BookingController extends Controller
 
     public function create(): Response
     {
+        $availableVehicles = \App\Models\Vehicle::where('status', 'available')
+            ->orderBy('brand')
+            ->orderBy('model')
+            ->get(['id', 'brand', 'model', 'year', 'license_plate', 'price_per_day', 'transmission', 'seat_capacity']);
+
         return Inertia::render('bookings/pages/BookingForm', [
-            'booking' => null,
+            'booking'           => null,
+            'availableVehicles' => $availableVehicles,
         ]);
     }
 

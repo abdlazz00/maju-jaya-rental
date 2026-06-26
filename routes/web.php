@@ -56,7 +56,15 @@ Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')
 
 Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('dashboard', function () {
-        return Inertia::render('dashboard/pages/CustomerDashboard');
+        $user     = auth()->user();
+        $bookings = \App\Models\Booking::with('vehicle')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->take(10)
+            ->get();
+        return Inertia::render('dashboard/pages/CustomerDashboard', [
+            'bookings' => $bookings,
+        ]);
     })->name('dashboard');
 });
 
