@@ -1,17 +1,18 @@
-# Task Tracker — Sprint 4: Booking Flow (Backend)
+# Task Tracker — Sprint 5: Booking Flow Frontend + Landing Page
 
-> Updated: 2026-06-26 | Plan: `docs/plans/2026-06-26-sprint-4-booking-backend.md`
-> Sprint 3 baseline: 35 tests passing ✅
+> Updated: 2026-06-26 | Plan: `docs/plans/2026-06-26-sprint-5-booking-frontend.md`
+> Sprint 4 baseline: 49 tests passing ✅
 
-## Sprint 4 Task Status
+## Sprint 5 Task Status
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| Task 0 | AdminLayout — SVG icons + collapsible sidebar | 🔄 in_progress | |
-| Task 1 | BookingRepository | ⏳ not_started | |
-| Task 2 | ContractRepository | ⏳ not_started | |
-| Task 3 | BookingService (3 modes + status transitions) | ⏳ not_started | |
-| Task 4 | ContractService (auto-contract) | ⏳ not_started | |
-| Task 5 | BookingController + Routes | ⏳ not_started | |
-| Task 6 | Feature Tests (BookingTest + BookingFactory) | ⏳ not_started | |
-| Task 7 | Final Verification + Tag | ⏳ not_started | |
+| Task 1 | GuestLayout.vue | 🔄 in_progress | |
+| Task 2 | VehicleCard.vue | ⏳ not_started | |
+| Task 3 | Home.vue (hero + catalog + price sim) | ⏳ not_started | |
+| Task 4 | BookingForm.vue (3 modes) | ⏳ not_started | |
+| Task 5 | BookingList.vue (admin) | ⏳ not_started | |
+| Task 6 | BookingDetail.vue (admin) | ⏳ not_started | |
+| Task 7 | CustomerDashboard.vue (portal) | ⏳ not_started | |
+| Task 8 | Feature Tests (BookingFrontendTest) | ⏳ not_started | |
+| Task 9 | Final Verification + Tag | ⏳ not_started | |

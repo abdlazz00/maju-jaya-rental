@@ -8,9 +8,15 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    $vehicles = \App\Models\Vehicle::with('photos')
+        ->where('status', 'available')
+        ->latest()
+        ->take(9)
+        ->get();
     return Inertia::render('landing/pages/Home', [
-        'canLogin' => Route::has('login'),
+        'canLogin'    => Route::has('login'),
         'canRegister' => Route::has('register'),
+        'vehicles'    => $vehicles,
     ]);
 })->name('home');
 
