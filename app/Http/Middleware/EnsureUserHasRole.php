@@ -8,12 +8,26 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasRole
 {
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (!$request->user() || !$request->user()->hasRole($role)) {
-            abort(403, 'Akses tidak sah. Peran ' . $role . ' diperlukan.');
+        if (!$request->user()) {
+            abort(403, 'Akses tidak sah.');
         }
 
-        return $next($request);
+        // Support pipe-separated roles in a single argument: "role:owner|admin"
+        $allowed = [];
+        foreach ($roles as $role) {
+            foreach (explode('|', $role) as $r) {
+                $allowed[] = trim($r);
+            }
+        }
+
+        foreach ($allowed as $role) {
+            if ($request->user()->hasRole($role)) {
+                return $next($request);
+            }
+        }
+
+        abort(403, 'Akses tidak sah. Peran diperlukan: ' . implode(' atau ', $allowed));
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Vehicle\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -40,7 +41,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     })->name('dashboard');
 });
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard/pages/AdminDashboard');
     })->name('dashboard');
@@ -50,4 +51,11 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::get('dashboard', function () {
         return Inertia::render('dashboard/pages/CustomerDashboard');
     })->name('dashboard');
+});
+
+// Vehicle Management — accessible by owner AND admin
+Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('vehicles', VehicleController::class);
+    Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])->name('vehicles.update-status');
+    Route::delete('vehicles/photos/{photo}', [VehicleController::class, 'destroyPhoto'])->name('vehicles.photos.destroy');
 });

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+COMMAND="${1:-}"
+
+if [ "$COMMAND" = "bootstrap" ]; then
+    echo "Bootstrapping Antigravity Superpowers..."
+    npx -y antigravity-superpowers init --force
+    
+    # Patch the test script to use grep instead of rg (since rg may not be installed)
+    if [ -f .agent/tests/check-antigravity-profile.sh ]; then
+        echo "Patching check-antigravity-profile.sh to use grep instead of rg..."
+        sed -i 's/rg -q /grep -q /g' .agent/tests/check-antigravity-profile.sh
+        sed -i 's/rg -qE /grep -qE /g' .agent/tests/check-antigravity-profile.sh
+        # Replace occurrences of name/description regex matches to be compatible with grep -qE
+        sed -i 's/grep -q '\''\^name:\\s\*\[\^\[:space:\]\].\*\$'\''/grep -qE '\''\^name:\[\[:space:\]\]\*\[\^\[:space:\]\].\*\$'\''/g' .agent/tests/check-antigravity-profile.sh
+        sed -i 's/grep -q '\''\^description:\\s\*\[\^\[:space:\]\].\*\$'\''/grep -qE '\''\^description:\[\[:space:\]\]\*\[\^\[:space:\]\].\*\$'\''/g' .agent/tests/check-antigravity-profile.sh
+        sed -i 's/grep -q "\$pattern" "\$AGENT_DIR\/skills"/grep -rq "\$pattern" "\$AGENT_DIR\/skills"/g' .agent/tests/check-antigravity-profile.sh
+        sed -i 's/grep -q "\$pattern" "\$AGENT_DIR\/AGENTS.md"/grep -qE "\$pattern" "\$AGENT_DIR\/AGENTS.md"/g' .agent/tests/check-antigravity-profile.sh
+    fi
+    
+    echo "Running verification checks..."
+    bash .agent/tests/run-tests.sh
+else
+    echo "Usage: $0 bootstrap"
+    exit 1
+fi
