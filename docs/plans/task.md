@@ -1,18 +1,28 @@
-# Task Tracker — Sprint 5: Booking Flow Frontend + Landing Page
+# Task Tracker — Sprint 6: Kontrak Rental & Dokumen
 
-> Updated: 2026-06-26 | Plan: `docs/plans/2026-06-26-sprint-5-booking-frontend.md`
-> Sprint 4 baseline: 49 tests passing ✅
+> Updated: 2026-06-27 | Plan: `docs/plans/2026-06-27-sprint-6-contracts.md`
+> Sprint 5 baseline: 56 tests → Sprint 6 final: **66 tests** ✅
 
-## Sprint 5 Task Status
+## Sprint 6 Task Status
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| Task 1 | GuestLayout.vue | 🔄 in_progress | |
-| Task 2 | VehicleCard.vue | ⏳ not_started | |
-| Task 3 | Home.vue (hero + catalog + price sim) | ⏳ not_started | |
-| Task 4 | BookingForm.vue (3 modes) | ⏳ not_started | |
-| Task 5 | BookingList.vue (admin) | ⏳ not_started | |
-| Task 6 | BookingDetail.vue (admin) | ⏳ not_started | |
-| Task 7 | CustomerDashboard.vue (portal) | ⏳ not_started | |
-| Task 8 | Feature Tests (BookingFrontendTest) | ⏳ not_started | |
-| Task 9 | Final Verification + Tag | ⏳ not_started | |
+| Task 1 | Extend ContractService — status transitions + denda | ✅ done | Transitions pending → confirmed → returned → closed, auto denda |
+| Task 2 | DocumentService — upload dokumen & foto | ✅ done | Guarantee doc + pre-handover & post-return photos (max 10) |
+| Task 3 | PdfService + Blade template | ✅ done | Contract PDF generation with company settings |
+| Task 4 | ContractController + Routes | ✅ done | Endpoints for status change, upload, delete doc, pdf export |
+| Task 5 | ContractList.vue (admin) | ✅ done | Search, status filtering, pagination, Neo Brutalism style |
+| Task 6 | ContractDetail.vue (admin) | ✅ done | Status control flow, doc upload forms, photo grids, download PDF |
+| Task 7 | Feature Tests (ContractTest) | ✅ done | 10 tests, 47 assertions passing |
+| Task 8 | Final Verification + Tag | ✅ done | 66/66 total tests passing, tagged sprint-6-complete |
+
+## Final Verification
+
+```
+Tests:    66 passed (272 assertions)
+Duration: 11.09s
+```
+
+## Git
+
+- Tag: `sprint-6-complete`

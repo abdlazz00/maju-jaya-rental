@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Booking\BookingController;
+use App\Http\Controllers\Contract\ContractController;
 use App\Http\Controllers\Vehicle\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -82,4 +83,14 @@ Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
+});
+
+// Contract Management — accessible by owner AND admin
+Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('contracts', [ContractController::class, 'index'])->name('contracts.index');
+    Route::get('contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
+    Route::patch('contracts/{contract}/status', [ContractController::class, 'updateStatus'])->name('contracts.update-status');
+    Route::post('contracts/{contract}/documents', [ContractController::class, 'uploadDocument'])->name('contracts.documents.upload');
+    Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
+    Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
 });

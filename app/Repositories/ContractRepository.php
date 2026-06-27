@@ -3,9 +3,27 @@
 namespace App\Repositories;
 
 use App\Models\RentalContract;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ContractRepository
 {
+    public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        return RentalContract::with(['booking.vehicle', 'booking.user', 'booking.admin'])
+            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
+            ->when($filters['search'] ?? null, fn ($q, $s) =>
+                $q->whereHas('booking', fn ($bq) =>
+                    $bq->where('contract_number', 'ilike', "%{$s}%")
+                       ->orWhere('customer_name',  'ilike', "%{$s}%")
+                       ->orWhere('booking_number', 'ilike', "%{$s}%")
+                )
+                ->orWhere('contract_number', 'ilike', "%{$s}%")
+            )
+            ->latest()
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
     public function create(array $data): RentalContract
     {
         return RentalContract::create($data);
