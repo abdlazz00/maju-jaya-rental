@@ -19,6 +19,7 @@ class StaffService
     public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         return User::role(['admin', 'owner'])
+            ->with('roles')
             ->when($filters['status'] ?? null, function ($q, $status) {
                 if ($status === 'active') {
                     $q->where('is_active', true);

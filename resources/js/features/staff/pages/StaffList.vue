@@ -70,8 +70,8 @@
             <td>{{ s.email }}</td>
             <td>{{ s.phone || '-' }}</td>
             <td>
-              <span class="nb-badge" :class="s.id === $page.props.auth.user.id || s.roles[0] === 'owner' ? 'nb-badge-purple' : 'nb-badge-blue'">
-                {{ s.roles[0] || 'admin' }}
+              <span class="nb-badge" :class="s.id === $page.props.auth.user.id || s.roles?.[0]?.name === 'owner' ? 'nb-badge-purple' : 'nb-badge-blue'">
+                {{ s.roles?.[0]?.name || 'admin' }}
               </span>
             </td>
             <td>{{ formatDate(s.created_at) }}</td>
