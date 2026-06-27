@@ -1,26 +1,25 @@
-# Task Tracker — Sprint 8: Kelola Staff, Customer & Pengaturan Sistem
+# Task Tracker — Sprint 9: Testing, Polish & Deployment
 
-> Updated: 2026-06-27 | Plan: `docs/plans/2026-06-27-sprint-8-staff-settings.md`
-> Sprint 7 baseline: 71 tests → Sprint 8 final: **79 tests** ✅
+> Updated: 2026-06-27 | Plan: `docs/plans/2026-06-27-sprint-9-testing-polish.md`
+> Sprint 8 baseline: 79 tests → Sprint 9 final: **80 tests** ✅
 
-## Sprint 8 Task Status
+## Sprint 9 Task Status
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| Task 1 | Create Activity Logs Migration | ✅ done | `activity_logs` table created and migrated successfully |
-| Task 2 | Models & Services | ✅ done | `ActivityLog` model, `ActivityLogService`, `StaffService`, `CustomerService`, and `SettingService` implemented |
-| Task 3 | Controllers & Routes | ✅ done | `StaffController`, `CustomerController`, and `SettingController` registered and operational |
-| Task 4 | UI Development (Vue) | ✅ done | Vue pages for `StaffList`, `StaffForm`, `StaffActivityLog`, `CustomerList`, `CustomerDetail`, and `Settings` implemented |
-| Task 5 | Feature Tests | ✅ done | 8 feature tests in `StaffSettingsTest.php` passing |
-| Task 6 | Final Verification + Tag | ✅ done | 79/79 total tests passing, tagged sprint-8-complete |
+| Task 1 | End-to-end test: Full booking flow & lifecycle | ✅ done | `EndToEndRentalTest.php` created and verified |
+| Task 2 | UI Polish & Emoticons Check | ✅ done | All emojis/emoticons removed, collapsible sidebar and SVGs verified |
+| Task 3 | Responsive check: mobile & tablet | ✅ done | Media queries and layouts checked for correct alignment |
+| Task 4 | Setup environment & final verification | ✅ done | All 80/80 tests passing |
+| Task 5 | Final Commit + Tag | ✅ done | Tagged `sprint-9-complete` |
 
 ## Final Verification
 
 ```
-Tests:    79 passed (355 assertions)
-Duration: 7.75s
+Tests:    80 passed (389 assertions)
+Duration: 6.56s
 ```
 
 ## Git
 
-- Tag: `sprint-8-complete`
+- Tag: `sprint-9-complete`
