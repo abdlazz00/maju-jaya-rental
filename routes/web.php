@@ -57,10 +57,26 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     
     Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
-});
 
-Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+    // Operations for Owner
+    Route::resource('vehicles', VehicleController::class);
+    Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])->name('vehicles.update-status');
+    Route::delete('vehicles/photos/{photo}', [VehicleController::class, 'destroyPhoto'])->name('vehicles.photos.destroy');
+
+    Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('bookings/create', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
+
+    Route::get('contracts', [ContractController::class, 'index'])->name('contracts.index');
+    Route::get('contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
+    Route::patch('contracts/{contract}/status', [ContractController::class, 'updateStatus'])->name('contracts.update-status');
+    Route::post('contracts/{contract}/documents', [ContractController::class, 'uploadDocument'])->name('contracts.documents.upload');
+    Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
+    Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
+    
+    Route::resource('customers', CustomerController::class);
 });
 
 // Notifications routes
@@ -83,24 +99,20 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     })->name('dashboard');
 });
 
-// Vehicle Management — accessible by owner AND admin
-Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+
+    // Operations for Admin
     Route::resource('vehicles', VehicleController::class);
     Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])->name('vehicles.update-status');
     Route::delete('vehicles/photos/{photo}', [VehicleController::class, 'destroyPhoto'])->name('vehicles.photos.destroy');
-});
 
-// Booking Management — accessible by owner AND admin
-Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('bookings/create', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
-});
 
-// Contract Management — accessible by owner AND admin
-Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('contracts', [ContractController::class, 'index'])->name('contracts.index');
     Route::get('contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
     Route::patch('contracts/{contract}/status', [ContractController::class, 'updateStatus'])->name('contracts.update-status');
@@ -108,6 +120,5 @@ Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')
     Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
     Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
     
-    // Customer Management (Admin/Owner)
     Route::resource('customers', CustomerController::class);
 });

@@ -65,7 +65,7 @@
             <td>{{ formatDate(c.created_at) }}</td>
             <td style="text-align: center">
               <div style="display: flex; gap: 0.375rem; justify-content: center">
-                <Link :href="`/admin/customers/${c.id}`" class="nb-btn nb-btn-outline nb-btn-sm" style="padding: 0.375rem">
+                <Link :href="`/${$page.props.auth.role_prefix}/customers/${c.id}`" class="nb-btn nb-btn-outline nb-btn-sm" style="padding: 0.375rem">
                   Detail
                 </Link>
                 <button @click="openEditModal(c)" class="nb-btn nb-btn-outline nb-btn-sm" style="padding: 0.375rem">
@@ -159,7 +159,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { Link, useForm, router } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
@@ -177,14 +177,16 @@ function debouncedSearch() {
 }
 
 function applyFilter() {
-  router.get('/admin/customers', {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
+  router.get(`/${prefix}/customers`, {
     search: localSearch.value || undefined,
   }, { preserveState: true, replace: true });
 }
 
 function resetFilters() {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
   localSearch.value = '';
-  router.get('/admin/customers', {}, { preserveState: false });
+  router.get(`/${prefix}/customers`, {}, { preserveState: false });
 }
 
 // Modal handling
@@ -223,20 +225,22 @@ function openEditModal(customer) {
 }
 
 function submitForm() {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
   if (isEdit.value) {
-    form.put(`/admin/customers/${editingCustomerId.value}`, {
+    form.put(`/${prefix}/customers/${editingCustomerId.value}`, {
       onSuccess: () => showModal.value = false
     });
   } else {
-    form.post('/admin/customers', {
+    form.post(`/${prefix}/customers`, {
       onSuccess: () => showModal.value = false
     });
   }
 }
 
 function confirmDelete(id) {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
   if (confirm('Apakah Anda yakin ingin menghapus data customer ini? Seluruh riwayat booking customer tetap tersimpan.')) {
-    router.delete(`/admin/customers/${id}`);
+    router.delete(`/${prefix}/customers/${id}`);
   }
 }
 

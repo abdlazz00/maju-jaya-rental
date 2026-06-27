@@ -1,7 +1,7 @@
 <template>
   <AdminLayout title="Kelola Kendaraan" subtitle="Daftar seluruh armada kendaraan">
     <template #topbar-actions>
-      <Link href="/admin/vehicles/create" class="nb-btn nb-btn-primary">
+      <Link :href="`/${$page.props.auth.role_prefix}/vehicles/create`" class="nb-btn nb-btn-primary">
         + Tambah Kendaraan
       </Link>
     </template>
@@ -71,10 +71,10 @@
             </td>
             <td>
               <div class="flex gap-2">
-                <Link :href="`/admin/vehicles/${vehicle.id}`" class="nb-btn nb-btn-dark nb-btn-sm">
+                <Link :href="`/${$page.props.auth.role_prefix}/vehicles/${vehicle.id}`" class="nb-btn nb-btn-dark nb-btn-sm">
                   Detail
                 </Link>
-                <Link :href="`/admin/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-outline nb-btn-sm">
+                <Link :href="`/${$page.props.auth.role_prefix}/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-outline nb-btn-sm">
                   Edit
                 </Link>
                 <button @click="confirmDelete(vehicle)" class="nb-btn nb-btn-danger nb-btn-sm">
@@ -129,8 +129,11 @@
 
 <script setup>
 import { ref, reactive } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
+
+const page = usePage();
+const prefix = page.props.auth.role_prefix || 'admin';
 
 const props = defineProps({
   vehicles: Object,
@@ -151,7 +154,7 @@ function debounceFilter() {
 }
 
 function applyFilters() {
-  router.get('/admin/vehicles', localFilters, { preserveState: true, replace: true });
+  router.get(`/${prefix}/vehicles`, localFilters, { preserveState: true, replace: true });
 }
 
 function clearFilters() {
@@ -193,7 +196,7 @@ function confirmDelete(vehicle) {
 function doDelete() {
   if (!deleteTarget.value) return;
   deleting.value = true;
-  router.delete(`/admin/vehicles/${deleteTarget.value.id}`, {
+  router.delete(`/${prefix}/vehicles/${deleteTarget.value.id}`, {
     onFinish: () => {
       deleting.value = false;
       deleteTarget.value = null;

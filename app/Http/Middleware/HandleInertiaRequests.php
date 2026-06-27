@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
                     'roles' => $user->getRoleNames(),
                 ] : null,
                 'role' => $user?->getRoleNames()->first(),
+                'role_prefix' => $user ? ($user->hasRole('owner') ? 'owner' : ($user->hasRole('admin') ? 'admin' : 'customer')) : null,
             ],
             'notifications' => $user ? $user->unreadNotifications()->take(10)->get()->map(fn ($n) => [
                 'id'         => $n->id,

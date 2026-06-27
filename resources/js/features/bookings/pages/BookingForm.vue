@@ -131,7 +131,7 @@
             </svg>
             {{ form.processing ? 'Memproses...' : 'Konfirmasi Booking' }}
           </button>
-          <Link href="/admin/bookings" class="nb-btn nb-btn-outline nb-btn-lg">Batal</Link>
+          <Link :href="`/${$page.props.auth.role_prefix}/bookings`" class="nb-btn nb-btn-outline nb-btn-lg">Batal</Link>
         </div>
       </form>
     </div>
@@ -140,7 +140,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
@@ -182,7 +182,8 @@ function onVehicleChange() { /* trigger reactivity */ }
 function updateEstimate()  { /* trigger reactivity */ }
 
 function submit() {
-  form.post('/admin/bookings');
+  const prefix = usePage().props.auth.role_prefix || 'admin';
+  form.post(`/${prefix}/bookings`);
 }
 
 function formatRupiah(value) {

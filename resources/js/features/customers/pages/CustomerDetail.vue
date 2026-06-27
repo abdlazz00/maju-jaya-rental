@@ -1,7 +1,7 @@
 <template>
   <AdminLayout :title="`Detail Customer: ${customer.name}`" subtitle="Profil lengkap dan riwayat rental pelanggan">
     <template #topbar-actions>
-      <Link href="/admin/customers" class="nb-btn nb-btn-outline nb-btn-sm">
+      <Link :href="`/${$page.props.auth.role_prefix}/customers`" class="nb-btn nb-btn-outline nb-btn-sm">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
@@ -96,7 +96,7 @@
                     <span class="nb-badge" :class="statusBadge(b.status)">{{ statusLabel(b.status) }}</span>
                   </td>
                   <td style="text-align: center">
-                    <Link :href="`/admin/bookings/${b.id}`" class="nb-btn nb-btn-outline nb-btn-sm" style="padding: 0.25rem 0.5rem">
+                    <Link :href="`/${$page.props.auth.role_prefix}/bookings/${b.id}`" class="nb-btn nb-btn-outline nb-btn-sm" style="padding: 0.25rem 0.5rem">
                       Detail
                     </Link>
                   </td>

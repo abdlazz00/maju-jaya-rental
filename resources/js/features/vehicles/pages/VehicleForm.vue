@@ -129,7 +129,7 @@
             {{ form.processing ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Tambah Kendaraan') }}
           </button>
           <Link
-            :href="isEdit ? `/admin/vehicles/${vehicle.id}` : '/admin/vehicles'"
+            :href="isEdit ? `/${$page.props.auth.role_prefix}/vehicles/${vehicle.id}` : `/${$page.props.auth.role_prefix}/vehicles`"
             class="nb-btn nb-btn-outline nb-btn-lg"
           >
             Batal
@@ -142,7 +142,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { Link, router, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 import VehiclePhotoUpload from '../components/VehiclePhotoUpload.vue';
 
@@ -175,14 +175,15 @@ const form = useForm({
 const newPhotos = ref([]);
 
 function submit() {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
   form.photos = newPhotos.value;
   if (isEdit.value) {
-    form.post(`/admin/vehicles/${props.vehicle.id}`, {
+    form.post(`/${prefix}/vehicles/${props.vehicle.id}`, {
       forceFormData: true,
       method: 'put',
     });
   } else {
-    form.post('/admin/vehicles', {
+    form.post(`/${prefix}/vehicles`, {
       forceFormData: true,
     });
   }
@@ -190,7 +191,8 @@ function submit() {
 
 function onDeletePhoto(photo) {
   if (!confirm('Hapus foto ini?')) return;
-  router.delete(`/admin/vehicles/photos/${photo.id}`, {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
+  router.delete(`/${prefix}/vehicles/photos/${photo.id}`, {
     onSuccess: () => {
       existingPhotos.value = existingPhotos.value.filter(p => p.id !== photo.id);
     },

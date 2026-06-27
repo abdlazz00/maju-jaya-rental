@@ -2,7 +2,7 @@
   <AdminLayout :title="`${vehicle.brand} ${vehicle.model}`" :subtitle="vehicle.license_plate">
     <template #topbar-actions>
       <div class="flex gap-2">
-        <Link :href="`/admin/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-dark">
+        <Link :href="`/${$page.props.auth.role_prefix}/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-dark">
           ✏️ Edit
         </Link>
         <button @click="showDeleteModal = true" class="nb-btn nb-btn-danger">
@@ -69,7 +69,7 @@
             <div style="text-align: center">
               <p style="font-size: 3.5rem; margin-bottom: 0.5rem">🚗</p>
               <p class="font-bold" style="color: #9ca3af">Belum ada foto</p>
-              <Link :href="`/admin/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-primary nb-btn-sm" style="margin-top: 0.75rem">
+              <Link :href="`/${$page.props.auth.role_prefix}/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-primary nb-btn-sm" style="margin-top: 0.75rem">
                 Upload Foto
               </Link>
             </div>
@@ -197,8 +197,11 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
+
+const page = usePage();
+const prefix = page.props.auth.role_prefix || 'admin';
 
 const props = defineProps({
   vehicle: Object,
@@ -229,7 +232,7 @@ function statusBadgeClass(status) {
 }
 
 function setStatus(status) {
-  router.patch(`/admin/vehicles/${props.vehicle.id}/status`, { status });
+  router.patch(`/${prefix}/vehicles/${props.vehicle.id}/status`, { status });
 }
 
 // Specs table
@@ -264,6 +267,6 @@ const isStnkExpired = computed(() =>
 );
 
 function doDelete() {
-  router.delete(`/admin/vehicles/${props.vehicle.id}`);
+  router.delete(`/${prefix}/vehicles/${props.vehicle.id}`);
 }
 </script>

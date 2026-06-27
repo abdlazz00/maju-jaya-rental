@@ -4,7 +4,7 @@
     :subtitle="booking.customer_name"
   >
     <template #topbar-actions>
-      <Link href="/admin/bookings" class="nb-btn nb-btn-outline nb-btn-sm">
+      <Link :href="`/${$page.props.auth.role_prefix}/bookings`" class="nb-btn nb-btn-outline nb-btn-sm">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
@@ -231,12 +231,15 @@
 
 <script setup>
 import { ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
   booking: { type: Object, required: true },
 });
+
+const page = usePage();
+const prefix = page.props.auth.role_prefix || 'admin';
 
 const showCancelModal = ref(false);
 const statusFlow = [
@@ -247,7 +250,7 @@ const statusFlow = [
 
 function changeStatus(status) {
   showCancelModal.value = false;
-  router.patch(`/admin/bookings/${props.booking.id}/status`, { status });
+  router.patch(`/${prefix}/bookings/${props.booking.id}/status`, { status });
 }
 
 function confirmCancel() {

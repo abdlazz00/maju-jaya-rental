@@ -60,7 +60,8 @@ class VehicleController extends Controller
 
         $this->service->create($data, $photos);
 
-        return redirect()->route('admin.vehicles.index')
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.vehicles.index")
             ->with('success', 'Kendaraan berhasil ditambahkan.');
     }
 
@@ -105,7 +106,8 @@ class VehicleController extends Controller
 
         $this->service->update($vehicle, $data, $photos);
 
-        return redirect()->route('admin.vehicles.show', $vehicle->id)
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.vehicles.show", $vehicle->id)
             ->with('success', 'Kendaraan berhasil diperbarui.');
     }
 
@@ -113,7 +115,8 @@ class VehicleController extends Controller
     {
         $this->service->delete($vehicle);
 
-        return redirect()->route('admin.vehicles.index')
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.vehicles.index")
             ->with('success', 'Kendaraan berhasil dihapus.');
     }
 

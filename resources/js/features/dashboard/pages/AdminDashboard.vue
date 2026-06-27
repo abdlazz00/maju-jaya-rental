@@ -70,7 +70,7 @@
             </div>
             <div style="display: flex; align-items: center; gap: 0.75rem">
               <span class="nb-badge nb-badge-red" style="font-family: var(--font-mono)">+{{ c.late_days }} hari</span>
-              <Link :href="`/admin/contracts/${c.id}`" class="nb-btn nb-btn-dark nb-btn-sm">
+              <Link :href="`/${$page.props.auth.role_prefix}/contracts/${c.id}`" class="nb-btn nb-btn-dark nb-btn-sm">
                 Kelola
               </Link>
             </div>

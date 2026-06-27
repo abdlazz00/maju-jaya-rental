@@ -2,13 +2,13 @@
   <AdminLayout :title="`Kontrak ${contract.contract_number}`" :subtitle="`Booking Ref: ${contract.booking?.booking_number}`">
     <template #topbar-actions>
       <div style="display: flex; gap: 0.5rem">
-        <a :href="`/admin/contracts/${contract.id}/pdf`" class="nb-btn nb-btn-primary nb-btn-sm" target="_blank">
+        <a :href="`/${$page.props.auth.role_prefix}/contracts/${contract.id}/pdf`" class="nb-btn nb-btn-primary nb-btn-sm" target="_blank">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
           </svg>
           Unduh PDF
         </a>
-        <Link href="/admin/contracts" class="nb-btn nb-btn-outline nb-btn-sm">
+        <Link :href="`/${$page.props.auth.role_prefix}/contracts`" class="nb-btn nb-btn-outline nb-btn-sm">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
@@ -286,8 +286,11 @@
 
 <script setup>
 import { ref, reactive } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
+
+const page = usePage();
+const prefix = page.props.auth.role_prefix || 'admin';
 
 const props = defineProps({
   contract:  { type: Object, required: true },
@@ -340,7 +343,7 @@ function uploadFile(type) {
   formData.append('file', file);
   formData.append('document_type', type);
 
-  router.post(`/admin/contracts/${props.contract.id}/documents`, formData, {
+  router.post(`/${prefix}/contracts/${props.contract.id}/documents`, formData, {
     preserveScroll: true,
     forceFormData:  true,
     onSuccess: () => {
@@ -356,14 +359,14 @@ function uploadFile(type) {
 
 function deleteDoc(docId) {
   if (confirm('Apakah Anda yakin ingin menghapus dokumen ini?')) {
-    router.delete(`/admin/contracts/documents/${docId}`, {
+    router.delete(`/${prefix}/contracts/documents/${docId}`, {
       preserveScroll: true,
     });
   }
 }
 
 function updateStatus(newStatus) {
-  router.patch(`/admin/contracts/${props.contract.id}/status`, {
+  router.patch(`/${prefix}/contracts/${props.contract.id}/status`, {
     status:             newStatus,
     actual_return_date: newStatus === 'returned' ? actualReturnDate.value : undefined,
   }, {

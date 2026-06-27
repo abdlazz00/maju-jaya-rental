@@ -75,7 +75,8 @@ class BookingController extends Controller
             // Silence mailer/websocket errors in local tests or if Reverb isn't running
         }
 
-        return redirect()->route('admin.bookings.show', $booking->id)
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.bookings.show", $booking->id)
             ->with('success', "Booking {$booking->booking_number} berhasil dibuat. Kontrak otomatis diterbitkan.");
     }
 

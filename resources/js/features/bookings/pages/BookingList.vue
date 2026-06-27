@@ -42,7 +42,7 @@
       </button>
 
       <!-- Add Booking -->
-      <Link href="/admin/bookings/create" class="nb-btn nb-btn-primary" style="align-self: flex-end">
+      <Link :href="`/${$page.props.auth.role_prefix}/bookings/create`" class="nb-btn nb-btn-primary" style="align-self: flex-end">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
@@ -106,7 +106,7 @@
               <span class="nb-badge" :class="statusBadge(booking.status)">{{ statusLabel(booking.status) }}</span>
             </td>
             <td style="text-align: center">
-              <Link :href="`/admin/bookings/${booking.id}`" class="nb-btn nb-btn-outline nb-btn-sm">
+              <Link :href="`/${$page.props.auth.role_prefix}/bookings/${booking.id}`" class="nb-btn nb-btn-outline nb-btn-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 14px; height: 14px">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
@@ -142,7 +142,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
@@ -162,16 +162,18 @@ function debouncedSearch() {
 }
 
 function applyFilter() {
-  router.get('/admin/bookings', {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
+  router.get(`/${prefix}/bookings`, {
     search: localSearch.value || undefined,
     status: localStatus.value || undefined,
   }, { preserveState: true, replace: true });
 }
 
 function resetFilters() {
+  const prefix = usePage().props.auth.role_prefix || 'admin';
   localSearch.value = '';
   localStatus.value = '';
-  router.get('/admin/bookings', {}, { preserveState: false });
+  router.get(`/${prefix}/bookings`, {}, { preserveState: false });
 }
 
 const statusLabel = (s) => ({

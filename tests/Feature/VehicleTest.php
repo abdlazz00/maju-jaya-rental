@@ -176,7 +176,7 @@ test('customer cannot access vehicle management', function () {
 test('owner can also access vehicle management', function () {
     $owner = makeOwner();
 
-    $response = $this->actingAs($owner)->get('/admin/vehicles');
+    $response = $this->actingAs($owner)->get('/owner/vehicles');
 
     $response->assertStatus(200);
 });

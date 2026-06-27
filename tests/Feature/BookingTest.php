@@ -216,7 +216,7 @@ test('owner can also access booking management', function () {
     $owner = User::factory()->create(['is_active' => true]);
     $owner->assignRole('owner');
 
-    $response = $this->actingAs($owner)->get('/admin/bookings');
+    $response = $this->actingAs($owner)->get('/owner/bookings');
 
     $response->assertStatus(200);
 });

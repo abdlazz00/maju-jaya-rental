@@ -56,7 +56,8 @@ class CustomerController extends Controller
 
         $this->customerService->create($data, auth()->id());
 
-        return redirect()->route('admin.customers.index')
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.customers.index")
             ->with('success', 'Customer baru berhasil didaftarkan.');
     }
 
@@ -75,7 +76,8 @@ class CustomerController extends Controller
 
         $this->customerService->update($customer, $data, auth()->id());
 
-        return redirect()->route('admin.customers.index')
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.customers.index")
             ->with('success', 'Data customer berhasil diperbarui.');
     }
 
@@ -84,7 +86,8 @@ class CustomerController extends Controller
         $customer = $this->customerService->find($id);
         $this->customerService->delete($customer, auth()->id());
 
-        return redirect()->route('admin.customers.index')
+        $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+        return redirect()->route("{$prefix}.customers.index")
             ->with('success', 'Customer berhasil dihapus (soft delete).');
     }
 }
