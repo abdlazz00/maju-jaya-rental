@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Booking\BookingController;
 use App\Http\Controllers\Contract\ContractController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Vehicle\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -44,15 +45,17 @@ Route::middleware('auth')->group(function () {
 
 // Temporary route structure for testing dashboards and role authorization
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard/pages/OwnerDashboard');
-    })->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'ownerDashboard'])->name('dashboard');
 });
 
 Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard/pages/AdminDashboard');
-    })->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+});
+
+// Notifications routes
+Route::middleware('auth')->group(function () {
+    Route::patch('notifications/{id}/read', [DashboardController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('notifications/read-all', [DashboardController::class, 'markAllAsRead'])->name('notifications.read-all');
 });
 
 Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {

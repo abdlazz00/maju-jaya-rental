@@ -59,7 +59,19 @@ class ContractController extends Controller
             'actual_return_date' => 'nullable|date',
         ]);
 
-        $this->contractService->updateStatus($contract, $data['status'], $data);
+        $updatedContract = $this->contractService->updateStatus($contract, $data['status'], $data);
+
+        if ($data['status'] === 'closed') {
+            try {
+                $recipients = \App\Models\User::role(['owner', 'admin'])->get();
+                if ($updatedContract->booking->user) {
+                    $recipients->push($updatedContract->booking->user);
+                }
+                \Illuminate\Support\Facades\Notification::send($recipients->unique('id'), new \App\Notifications\ContractClosedNotification($updatedContract));
+            } catch (\Throwable $e) {
+                // Silence mailer/websocket errors
+            }
+        }
 
         return back()->with('success', 'Status kontrak berhasil diperbarui.');
     }

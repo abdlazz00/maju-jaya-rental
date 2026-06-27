@@ -215,7 +215,10 @@
           <h2 class="font-black text-black" style="font-size: 1.1rem">{{ title }}</h2>
           <p v-if="subtitle" class="text-gray-500" style="font-size: 0.75rem">{{ subtitle }}</p>
         </div>
-        <slot name="topbar-actions" />
+        <div style="display: flex; align-items: center; gap: 1rem">
+          <NotificationBell />
+          <slot name="topbar-actions" />
+        </div>
       </header>
 
       <!-- Flash messages -->
@@ -251,6 +254,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
+import NotificationBell from '@/shared/components/NotificationBell.vue';
 
 defineProps({
   title:    { type: String, default: 'Admin Panel' },

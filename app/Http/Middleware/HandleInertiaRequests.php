@@ -47,6 +47,13 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'role' => $user?->getRoleNames()->first(),
             ],
+            'notifications' => $user ? $user->unreadNotifications()->take(10)->get()->map(fn ($n) => [
+                'id'         => $n->id,
+                'data'       => $n->data,
+                'read_at'    => $n->read_at,
+                'created_at' => $n->created_at->diffForHumans(),
+            ]) : [],
+            'unread_notifications_count' => $user ? $user->unreadNotifications()->count() : 0,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),

@@ -67,6 +67,14 @@ class BookingController extends Controller
         // Auto-create contract synchronously
         $this->contractService->createForBooking($booking);
 
+        // Notify owners and admins
+        try {
+            $recipients = \App\Models\User::role(['owner', 'admin'])->get();
+            \Illuminate\Support\Facades\Notification::send($recipients, new \App\Notifications\NewBookingNotification($booking));
+        } catch (\Throwable $e) {
+            // Silence mailer/websocket errors in local tests or if Reverb isn't running
+        }
+
         return redirect()->route('admin.bookings.show', $booking->id)
             ->with('success', "Booking {$booking->booking_number} berhasil dibuat. Kontrak otomatis diterbitkan.");
     }
