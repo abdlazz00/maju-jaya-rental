@@ -4,7 +4,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Booking\BookingController;
 use App\Http\Controllers\Contract\ContractController;
+use App\Http\Controllers\Customer\CustomerController;
 use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Setting\SettingController;
+use App\Http\Controllers\Staff\StaffController;
 use App\Http\Controllers\Vehicle\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -46,6 +49,14 @@ Route::middleware('auth')->group(function () {
 // Temporary route structure for testing dashboards and role authorization
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'ownerDashboard'])->name('dashboard');
+    
+    // Staff & Settings Management (Owner-only)
+    Route::resource('staff', StaffController::class)->except(['destroy']);
+    Route::patch('staff/{id}/toggle-status', [StaffController::class, 'toggleStatus'])->name('staff.toggle-status');
+    Route::get('staff/{id}/logs', [StaffController::class, 'activityLogs'])->name('staff.logs');
+    
+    Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
 });
 
 Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -96,4 +107,7 @@ Route::middleware(['auth', 'role:owner|admin'])->prefix('admin')->name('admin.')
     Route::post('contracts/{contract}/documents', [ContractController::class, 'uploadDocument'])->name('contracts.documents.upload');
     Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
     Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
+    
+    // Customer Management (Admin/Owner)
+    Route::resource('customers', CustomerController::class);
 });

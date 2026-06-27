@@ -54,5 +54,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(ContractDocument::class, 'uploaded_by');
     }
+
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
 }
 
