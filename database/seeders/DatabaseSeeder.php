@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class,
             OwnerSeeder::class,
             SettingsSeeder::class,
+            DummyDataSeeder::class,
         ]);
     }
 }
