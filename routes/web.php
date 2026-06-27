@@ -22,6 +22,11 @@ Route::get('/', function () {
         'canLogin'    => Route::has('login'),
         'canRegister' => Route::has('register'),
         'vehicles'    => $vehicles,
+        'siteStats'   => [
+            'total_vehicles'  => \App\Models\Vehicle::count(),
+            'total_customers' => \App\Models\User::whereHas('roles', fn ($q) => $q->where('name', 'customer'))->count(),
+            'total_completed' => \App\Models\Booking::where('status', 'completed')->count(),
+        ],
     ]);
 })->name('home');
 
@@ -76,7 +81,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
     Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
     
-    Route::resource('customers', CustomerController::class);
+    Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
 });
 
 // Notifications routes
@@ -120,5 +125,5 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
     Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
     
-    Route::resource('customers', CustomerController::class);
+    Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
 });

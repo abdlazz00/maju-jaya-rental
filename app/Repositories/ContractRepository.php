@@ -13,8 +13,7 @@ class ContractRepository
             ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($filters['search'] ?? null, fn ($q, $s) =>
                 $q->whereHas('booking', fn ($bq) =>
-                    $bq->where('contract_number', 'ilike', "%{$s}%")
-                       ->orWhere('customer_name',  'ilike', "%{$s}%")
+                    $bq->where('customer_name',  'ilike', "%{$s}%")
                        ->orWhere('booking_number', 'ilike', "%{$s}%")
                 )
                 ->orWhere('contract_number', 'ilike', "%{$s}%")
@@ -50,7 +49,7 @@ class ContractRepository
      */
     public function getNextSequence(int $year): int
     {
-        $count = RentalContract::whereYear('created_at', $year)->count();
+        $count = RentalContract::withTrashed()->whereYear('created_at', $year)->count();
         return $count + 1;
     }
 }

@@ -160,6 +160,14 @@ class BookingService
             $booking->vehicle->update(['status' => 'available']);
         }
 
+        // Close contract when booking is cancelled to prevent orphaned contracts
+        if ($newStatus === 'cancelled' && $booking->contract && $booking->contract->status !== 'closed') {
+            $booking->contract->update([
+                'status'    => 'closed',
+                'closed_at' => now(),
+            ]);
+        }
+
         return $booking->load(['vehicle', 'contract']);
     }
 

@@ -312,7 +312,8 @@ const ownerItems = [
 
 function isActive(href) {
   if (typeof window === 'undefined') return false;
-  return window.location.pathname.startsWith(href);
+  const path = window.location.pathname;
+  return path === href || path.startsWith(href + '/');
 }
 
 function logout() {

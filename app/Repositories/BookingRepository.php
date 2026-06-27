@@ -54,7 +54,7 @@ class BookingRepository
      */
     public function getNextSequence(int $year): int
     {
-        $count = Booking::whereYear('created_at', $year)->count();
+        $count = Booking::withTrashed()->whereYear('created_at', $year)->count();
         return $count + 1;
     }
 

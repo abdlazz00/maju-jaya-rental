@@ -54,12 +54,17 @@ class DashboardService
             ->take(5)
             ->get(['id', 'brand', 'model', 'license_plate', 'bookings_count']);
 
+        $totalLateFeeCollected = (float) RentalContract::where('status', 'closed')
+            ->where('total_late_fee', '>', 0)
+            ->sum('total_late_fee');
+
         return [
-            'total_revenue'          => $totalRevenue,
-            'active_bookings_count'  => $activeBookingsCount,
-            'running_vehicles_count' => $runningVehiclesCount,
-            'monthly_revenue'        => $monthlyRevenue,
-            'busiest_vehicles'       => $busiestVehicles,
+            'total_revenue'             => $totalRevenue,
+            'active_bookings_count'     => $activeBookingsCount,
+            'running_vehicles_count'    => $runningVehiclesCount,
+            'monthly_revenue'           => $monthlyRevenue,
+            'busiest_vehicles'          => $busiestVehicles,
+            'total_late_fee_collected'  => $totalLateFeeCollected,
         ];
     }
 

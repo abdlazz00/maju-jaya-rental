@@ -59,7 +59,7 @@
 
         <!-- Stats row -->
         <div style="display: flex; justify-content: center; gap: 3rem; margin-top: 3.5rem; flex-wrap: wrap">
-          <div v-for="stat in stats" :key="stat.label" style="text-align: center">
+          <div v-for="stat in heroStats" :key="stat.label" style="text-align: center">
             <p style="font-size: 1.75rem; font-weight: 900; font-family: var(--font-mono); color: var(--color-yellow)">{{ stat.value }}</p>
             <p style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600">{{ stat.label }}</p>
           </div>
@@ -221,11 +221,11 @@
           <p style="margin-bottom: 1rem; font-size: 0.9rem">
             Anda memilih: <strong>{{ selectedVehicle.brand }} {{ selectedVehicle.model }}</strong>
           </p>
-          <p style="color: #6b7280; font-size: 0.875rem">Silakan masuk atau daftar untuk melanjutkan pemesanan.</p>
+          <p style="color: #6b7280; font-size: 0.875rem">Silakan masuk atau daftar untuk melanjutkan pemesanan. Hubungi kami langsung jika butuh bantuan booking.</p>
         </div>
         <div class="nb-modal-footer">
-          <Link href="/register" class="nb-btn nb-btn-outline">Daftar Dulu</Link>
-          <Link :href="`/login?redirect=/book/${selectedVehicle.id}`" class="nb-btn nb-btn-primary">Masuk & Pesan</Link>
+          <Link href="/register" class="nb-btn nb-btn-outline">Daftar Akun</Link>
+          <Link href="/login" class="nb-btn nb-btn-primary">Masuk</Link>
         </div>
       </div>
     </div>
@@ -243,14 +243,14 @@ const props = defineProps({
   canLogin:    { type: Boolean, default: true },
   canRegister: { type: Boolean, default: true },
   vehicles:    { type: Array, default: () => [] },
+  siteStats:   { type: Object, default: () => ({}) },
 });
 
-// Hero stats
-const stats = [
-  { value: '100+', label: 'Armada' },
-  { value: '5000+', label: 'Pelanggan' },
-  { value: '98%', label: 'Kepuasan' },
-];
+const heroStats = computed(() => [
+  { value: props.siteStats.total_vehicles  ?? 0, label: 'Armada' },
+  { value: props.siteStats.total_customers ?? 0, label: 'Pelanggan' },
+  { value: props.siteStats.total_completed ?? 0, label: 'Perjalanan Selesai' },
+]);
 
 // Features
 const features = [

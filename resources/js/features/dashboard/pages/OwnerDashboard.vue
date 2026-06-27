@@ -42,6 +42,19 @@
           </div>
           <p class="stat-value" style="color: var(--color-blue)">{{ stats.running_vehicles_count }}</p>
         </div>
+
+        <!-- Late Fee Collected Card (DO-06) -->
+        <div class="nb-stat-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem">
+            <span class="stat-label">Total Denda Diterima</span>
+            <div style="width: 2.25rem; height: 2.25rem; background: var(--color-red); border: 2px solid black; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm)">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="white" style="width: 1.25rem; height: 1.25rem">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+            </div>
+          </div>
+          <p class="stat-value" style="color: var(--color-red-dark)">{{ formatRupiah(stats.total_late_fee_collected ?? 0) }}</p>
+        </div>
       </div>
 
       <!-- Main Section: Chart & Busiest Vehicles -->
