@@ -31,6 +31,7 @@ class SettingController extends Controller
             'company_address'  => 'required|string',
             'company_phone'    => 'required|string|max:50',
             'late_fee_per_day' => 'required|numeric|min:0',
+            'dp_percentage'    => 'required|numeric|min:0|max:100',
             'company_logo'     => 'nullable|file|mimes:jpg,jpeg,png|max:5120',
         ]);
 

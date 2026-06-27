@@ -145,12 +145,14 @@ test('comprehensive end-to-end rental and contract lifecycle', function () {
         'document_type' => 'post_return_photo',
     ]);
 
-    // 10. Admin closes the contract
-    $responseClose = $this->actingAs($admin)->patch("/admin/contracts/{$contract->id}/status", [
-        'status' => 'closed',
+    // 10. Admin records final payment — this closes the contract automatically
+    $responseClose = $this->actingAs($admin)->post("/admin/contracts/{$contract->id}/payment/final", [
+        'payment_method' => 'cash',
     ]);
     $responseClose->assertRedirect();
-    expect($contract->fresh()->status)->toBe('closed');
+    $freshClosed = $contract->fresh();
+    expect($freshClosed->status)->toBe('closed');
+    expect($freshClosed->final_paid)->toBeTrue();
 
     // 11. Owner checks dashboard to verify total revenue updates with the late denda fee
     // Total Revenue should be booking total price (900000) + late fee (200000) = 1100000

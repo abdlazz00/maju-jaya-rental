@@ -14,6 +14,7 @@ class RentalContract extends Model
 
     protected $fillable = [
         'contract_number',
+        'share_token',
         'booking_id',
         'status',
         'agreed_return_date',
@@ -23,16 +24,32 @@ class RentalContract extends Model
         'total_late_fee',
         'signed_at',
         'closed_at',
+        'dp_percentage',
+        'dp_amount',
+        'dp_paid',
+        'dp_paid_at',
+        'dp_payment_method',
+        'final_amount',
+        'final_paid',
+        'final_paid_at',
+        'final_payment_method',
     ];
 
     protected $casts = [
-        'agreed_return_date' => 'date',
-        'actual_return_date' => 'date',
-        'late_days' => 'integer',
-        'late_fee_per_day' => 'decimal:2',
-        'total_late_fee' => 'decimal:2',
-        'signed_at' => 'datetime',
-        'closed_at' => 'datetime',
+        'agreed_return_date'  => 'date',
+        'actual_return_date'  => 'date',
+        'late_days'           => 'integer',
+        'late_fee_per_day'    => 'decimal:2',
+        'total_late_fee'      => 'decimal:2',
+        'signed_at'           => 'datetime',
+        'closed_at'           => 'datetime',
+        'dp_percentage'       => 'decimal:2',
+        'dp_amount'           => 'decimal:2',
+        'dp_paid'             => 'boolean',
+        'dp_paid_at'          => 'datetime',
+        'final_amount'        => 'decimal:2',
+        'final_paid'          => 'boolean',
+        'final_paid_at'       => 'datetime',
     ];
 
     public function booking(): BelongsTo

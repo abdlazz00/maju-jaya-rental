@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout :title="isEdit ? 'Edit Staff' : 'Tambah Staff'" subtitle="Formulir pengelolaan staff administratif">
+  <AdminLayout :title="isEdit ? 'Edit Staff' : 'Tambah Staff'" subtitle="Formulir pengelolaan staff administratif" :breadcrumbs="breadcrumbs">
     <div style="max-width: 32rem">
       <form @submit.prevent="submit" class="nb-card" style="background: white">
         <p class="nb-section-title" style="margin-bottom: 1.25rem">Informasi Staff</p>
@@ -54,7 +54,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
@@ -62,6 +62,13 @@ const props = defineProps({
 });
 
 const isEdit = computed(() => !!props.staff);
+
+const _prefix = usePage().props.auth?.role_prefix || 'owner';
+const breadcrumbs = computed(() => [
+  { label: 'Dashboard', href: `/${_prefix}/dashboard` },
+  { label: 'Staff', href: `/${_prefix}/staff` },
+  { label: isEdit.value ? 'Edit Staff' : 'Tambah Staff' },
+]);
 
 const form = useForm({
   name:     props.staff?.name ?? '',

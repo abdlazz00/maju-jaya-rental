@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout title="Pengaturan Sistem" subtitle="Konfigurasi identitas operasional perusahaan">
+  <AdminLayout title="Pengaturan Sistem" subtitle="Konfigurasi identitas operasional perusahaan" :breadcrumbs="breadcrumbs">
     <div style="max-width: 36rem">
       <form @submit.prevent="submit" class="nb-card" style="background: white">
         <p class="nb-section-title" style="margin-bottom: 1.25rem">Identitas Perusahaan</p>
@@ -53,6 +53,14 @@
             <input v-model="form.late_fee_per_day" type="number" class="nb-input" style="font-family: var(--font-mono)" />
             <span v-if="form.errors.late_fee_per_day" style="color: var(--color-red); font-size: 0.75rem; font-weight: 700; display: block; margin-top: 0.25rem">{{ form.errors.late_fee_per_day }}</span>
           </div>
+
+          <!-- DP Percentage -->
+          <div>
+            <label class="nb-label">Persentase Uang Muka / DP (%) *</label>
+            <input v-model="form.dp_percentage" type="number" min="0" max="100" step="1" class="nb-input" style="font-family: var(--font-mono)" />
+            <p style="font-size: 0.7rem; color: #6b7280; margin-top: 0.25rem">Persentase DP dari total biaya sewa. Default: 50%</p>
+            <span v-if="form.errors.dp_percentage" style="color: var(--color-red); font-size: 0.75rem; font-weight: 700; display: block; margin-top: 0.25rem">{{ form.errors.dp_percentage }}</span>
+          </div>
         </div>
 
         <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem">
@@ -67,18 +75,25 @@
 
 <script setup>
 import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
   settings: { type: Object, required: true },
 });
 
+const _prefix = usePage().props.auth?.role_prefix || 'owner';
+const breadcrumbs = [
+  { label: 'Dashboard', href: `/${_prefix}/dashboard` },
+  { label: 'Pengaturan' },
+];
+
 const form = useForm({
   company_name:     props.settings.company_name ?? '',
   company_address:  props.settings.company_address ?? '',
   company_phone:    props.settings.company_phone ?? '',
   late_fee_per_day: props.settings.late_fee_per_day ?? 0,
+  dp_percentage:    props.settings.dp_percentage ?? 50,
   company_logo:     null,
 });
 

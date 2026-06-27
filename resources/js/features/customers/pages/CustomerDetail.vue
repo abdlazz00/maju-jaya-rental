@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout :title="`Detail Customer: ${customer.name}`" subtitle="Profil lengkap dan riwayat rental pelanggan">
+  <AdminLayout :title="`Detail Customer: ${customer.name}`" subtitle="Profil lengkap dan riwayat rental pelanggan" :breadcrumbs="breadcrumbs">
     <template #topbar-actions>
       <Link :href="`/${$page.props.auth.role_prefix}/customers`" class="nb-btn nb-btn-outline nb-btn-sm">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
@@ -131,13 +131,20 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
-defineProps({
+const props = defineProps({
   customer: { type: Object, required: true },
   bookings: { type: Object, required: true },
 });
+
+const _prefix = usePage().props.auth?.role_prefix || 'admin';
+const breadcrumbs = [
+  { label: 'Dashboard', href: `/${_prefix}/dashboard` },
+  { label: 'Customer', href: `/${_prefix}/customers` },
+  { label: props.customer.name },
+];
 
 const statusLabel = (s) => ({
   confirmed: 'Confirmed',

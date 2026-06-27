@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Vehicle;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Vehicle;
 use App\Models\VehiclePhoto;
 use App\Services\VehicleService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -136,5 +138,34 @@ class VehicleController extends Controller
         $this->service->deletePhoto($photo);
 
         return back()->with('success', 'Foto berhasil dihapus.');
+    }
+
+    public function available(Request $request): JsonResponse
+    {
+        $request->validate([
+            'start_date' => 'required|date',
+            'end_date'   => 'required|date|after_or_equal:start_date',
+        ]);
+
+        $start = $request->start_date;
+        $end   = $request->end_date;
+
+        $vehicles = Vehicle::where('status', 'available')
+            ->whereDoesntHave('bookings', function ($q) use ($start, $end) {
+                $q->whereNotIn('status', ['cancelled'])
+                  ->where(function ($q2) use ($start, $end) {
+                      $q2->whereBetween('start_date', [$start, $end])
+                         ->orWhereBetween('end_date', [$start, $end])
+                         ->orWhere(function ($q3) use ($start, $end) {
+                             $q3->where('start_date', '<=', $start)
+                                ->where('end_date', '>=', $end);
+                         });
+                  });
+            })
+            ->orderBy('brand')
+            ->orderBy('model')
+            ->get(['id', 'brand', 'model', 'year', 'license_plate', 'price_per_day', 'transmission', 'seat_capacity']);
+
+        return response()->json($vehicles);
     }
 }

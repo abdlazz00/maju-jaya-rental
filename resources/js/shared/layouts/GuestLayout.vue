@@ -41,11 +41,11 @@
 
         <!-- CTA Buttons -->
         <div class="hidden md:flex" style="align-items: center; gap: 0.75rem">
+          <Link href="/book" class="nb-btn nb-btn-primary nb-btn-sm">
+            Pesan Sekarang
+          </Link>
           <Link v-if="canLogin" href="/login" class="nb-btn nb-btn-outline nb-btn-sm" style="color: white; border-color: white">
             Masuk
-          </Link>
-          <Link v-if="canRegister" href="/register" class="nb-btn nb-btn-primary nb-btn-sm">
-            Daftar Gratis
           </Link>
         </div>
 
@@ -80,8 +80,8 @@
           <Link href="/#simulasi" class="nav-link" @click="mobileMenuOpen = false">Simulasi Harga</Link>
           <Link href="/#cara-sewa" class="nav-link" @click="mobileMenuOpen = false">Cara Sewa</Link>
           <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.1)">
+            <Link href="/book" class="nb-btn nb-btn-primary nb-btn-sm" style="flex: 1; justify-content: center">Pesan Sekarang</Link>
             <Link v-if="canLogin" href="/login" class="nb-btn nb-btn-outline nb-btn-sm" style="color: white; border-color: white; flex: 1; justify-content: center">Masuk</Link>
-            <Link v-if="canRegister" href="/register" class="nb-btn nb-btn-primary nb-btn-sm" style="flex: 1; justify-content: center">Daftar</Link>
           </div>
         </div>
       </div>

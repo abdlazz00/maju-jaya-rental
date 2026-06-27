@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contract;
 use App\Http\Controllers\Controller;
 use App\Models\ContractDocument;
 use App\Models\RentalContract;
+use App\Models\Setting;
 use App\Services\ContractService;
 use App\Services\DocumentService;
 use App\Services\PdfService;
@@ -59,6 +60,10 @@ class ContractController extends Controller
             'actual_return_date' => 'nullable|date',
         ]);
 
+        if ($data['status'] === 'closed' && !$contract->final_paid) {
+            return back()->with('error', 'Kontrak hanya bisa ditutup setelah pelunasan berhasil dicatat.');
+        }
+
         $updatedContract = $this->contractService->updateStatus($contract, $data['status'], $data);
 
         if ($data['status'] === 'closed') {
@@ -105,6 +110,126 @@ class ContractController extends Controller
     {
         $this->documentService->deleteDocument($document);
         return back()->with('success', 'Dokumen berhasil dihapus.');
+    }
+
+    /**
+     * Public shareable contract view — no auth required.
+     * Accessible via /kontrak/{shareToken}
+     */
+    public function publicView(string $shareToken): Response
+    {
+        $contract = RentalContract::with([
+            'booking.vehicle.photos',
+            'documents',
+        ])->where('share_token', $shareToken)->firstOrFail();
+
+        $grouped  = $this->documentService->getGrouped($contract);
+
+        return Inertia::render('contracts/pages/ContractPublicView', [
+            'contract'  => $contract->only([
+                'id', 'contract_number', 'share_token', 'status',
+                'agreed_return_date', 'actual_return_date',
+                'late_days', 'late_fee_per_day', 'total_late_fee',
+                'signed_at', 'closed_at', 'created_at',
+            ]) + [
+                'booking' => $contract->booking ? [
+                    'booking_number' => $contract->booking->booking_number,
+                    'customer_name'  => $contract->booking->customer_name,
+                    'customer_phone' => $contract->booking->customer_phone,
+                    'customer_email' => $contract->booking->customer_email,
+                    'start_date'     => $contract->booking->start_date,
+                    'end_date'       => $contract->booking->end_date,
+                    'total_days'     => $contract->booking->total_days,
+                    'price_per_day'  => $contract->booking->price_per_day,
+                    'total_price'    => $contract->booking->total_price,
+                    'vehicle'        => $contract->booking->vehicle ? [
+                        'brand'         => $contract->booking->vehicle->brand,
+                        'model'         => $contract->booking->vehicle->model,
+                        'year'          => $contract->booking->vehicle->year,
+                        'color'         => $contract->booking->vehicle->color,
+                        'license_plate' => $contract->booking->vehicle->license_plate,
+                        'transmission'  => $contract->booking->vehicle->transmission,
+                        'seat_capacity' => $contract->booking->vehicle->seat_capacity,
+                        'photos'        => $contract->booking->vehicle->photos->map(fn($p) => [
+                            'photo_path' => $p->photo_path,
+                        ]),
+                    ] : null,
+                ] : null,
+            ],
+            'documents' => $grouped,
+            'settings'  => [
+                'company_name'    => Setting::getValue('company_name', 'Maju Jaya Rental'),
+                'company_phone'   => Setting::getValue('company_phone', '-'),
+                'company_address' => Setting::getValue('company_address', 'Bandung, Jawa Barat'),
+            ],
+        ]);
+    }
+
+    /**
+     * Record DP (down payment) for a contract.
+     */
+    public function recordDpPayment(Request $request, RentalContract $contract): RedirectResponse
+    {
+        $data = $request->validate([
+            'payment_method' => 'required|in:cash,transfer,qris',
+        ]);
+
+        if ($contract->dp_paid) {
+            return back()->with('error', 'DP sudah tercatat sebelumnya.');
+        }
+
+        $this->contractService->recordDpPayment($contract, $data['payment_method']);
+
+        return back()->with('success', 'Pembayaran DP berhasil dicatat.');
+    }
+
+    /**
+     * Record final payment (pelunasan) for a returned contract.
+     * Auto-closes the contract if status is 'returned'.
+     */
+    public function recordFinalPayment(Request $request, RentalContract $contract): RedirectResponse
+    {
+        $data = $request->validate([
+            'payment_method' => 'required|in:cash,transfer,qris',
+        ]);
+
+        if ($contract->final_paid) {
+            return back()->with('error', 'Pelunasan sudah tercatat sebelumnya.');
+        }
+
+        if (!in_array($contract->status, ['returned', 'closed'])) {
+            return back()->with('error', 'Pelunasan hanya bisa dicatat setelah unit dikembalikan.');
+        }
+
+        $this->contractService->recordFinalPayment($contract, $data['payment_method']);
+
+        return back()->with('success', 'Pelunasan berhasil dicatat. Kontrak telah ditutup.');
+    }
+
+    /**
+     * Download DP receipt PDF.
+     */
+    public function receiptDp(RentalContract $contract)
+    {
+        if (!$contract->dp_paid) {
+            abort(404, 'DP belum dicatat.');
+        }
+
+        return $this->pdfService->generateReceipt($contract, 'dp')
+            ->download("Kwitansi-DP-{$contract->contract_number}.pdf");
+    }
+
+    /**
+     * Download final payment receipt PDF.
+     */
+    public function receiptFinal(RentalContract $contract)
+    {
+        if (!$contract->final_paid) {
+            abort(404, 'Pelunasan belum dicatat.');
+        }
+
+        return $this->pdfService->generateReceipt($contract, 'final')
+            ->download("Kwitansi-Pelunasan-{$contract->contract_number}.pdf");
     }
 
     /**

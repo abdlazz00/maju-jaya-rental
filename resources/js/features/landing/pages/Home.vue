@@ -46,15 +46,15 @@
         </p>
 
         <div class="animate-slide-in" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap">
-          <a href="#armada" class="nb-btn nb-btn-primary nb-btn-lg">
+          <Link href="/book" class="nb-btn nb-btn-primary nb-btn-lg">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 20px; height: 20px">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l1 1h8l1-1zm0 0h2.586a1 1 0 00.707-.293l3.414-3.414a1 1 0 00.293-.707V9a1 1 0 00-1-1h-6v8z" />
             </svg>
+            Pesan Sekarang
+          </Link>
+          <a href="#armada" class="nb-btn nb-btn-outline nb-btn-lg" style="color: white; border-color: white">
             Lihat Armada
           </a>
-          <Link v-if="canRegister" href="/register" class="nb-btn nb-btn-outline nb-btn-lg" style="color: white; border-color: white">
-            Daftar Sekarang
-          </Link>
         </div>
 
         <!-- Stats row -->
@@ -167,7 +167,7 @@
               <p style="font-size: 1.5rem; font-weight: 900; font-family: var(--font-mono); color: var(--color-black)">{{ formatRupiah(simResult.total) }}</p>
               <p style="font-size: 0.75rem; color: #6b7280">{{ simResult.days }} hari × {{ formatRupiah(simResult.pricePerDay) }}</p>
             </div>
-            <Link href="/login" class="nb-btn nb-btn-primary">
+            <Link href="/book" class="nb-btn nb-btn-primary">
               Pesan Sekarang
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -210,7 +210,7 @@
       </div>
     </section>
 
-    <!-- ─── Booking Modal (redirect to login/form) ────────── -->
+    <!-- ─── Booking Modal ────────── -->
     <div v-if="selectedVehicle" class="nb-modal-overlay" @click.self="selectedVehicle = null">
       <div class="nb-modal animate-bounce-in">
         <div class="nb-modal-header">
@@ -218,14 +218,17 @@
           <button @click="selectedVehicle = null" style="background: none; border: none; cursor: pointer; font-size: 1.5rem; line-height: 1">&times;</button>
         </div>
         <div class="nb-modal-body">
-          <p style="margin-bottom: 1rem; font-size: 0.9rem">
+          <p style="margin-bottom: 0.5rem; font-size: 0.9rem">
             Anda memilih: <strong>{{ selectedVehicle.brand }} {{ selectedVehicle.model }}</strong>
           </p>
-          <p style="color: #6b7280; font-size: 0.875rem">Silakan masuk atau daftar untuk melanjutkan pemesanan. Hubungi kami langsung jika butuh bantuan booking.</p>
+          <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem">Pesan langsung tanpa perlu membuat akun. Cukup isi nama, nomor WA, dan email Anda.</p>
+          <Link href="/book" class="nb-btn nb-btn-primary" style="width: 100%; justify-content: center">
+            Pesan Sekarang (Tanpa Login)
+          </Link>
         </div>
-        <div class="nb-modal-footer">
-          <Link href="/register" class="nb-btn nb-btn-outline">Daftar Akun</Link>
-          <Link href="/login" class="nb-btn nb-btn-primary">Masuk</Link>
+        <div class="nb-modal-footer" style="border-top: 2px solid #e5e7eb; padding-top: 0.75rem">
+          <span style="font-size: 0.8rem; color: #9ca3af">Sudah punya akun?</span>
+          <Link href="/login" class="nb-btn nb-btn-outline nb-btn-sm">Masuk</Link>
         </div>
       </div>
     </div>

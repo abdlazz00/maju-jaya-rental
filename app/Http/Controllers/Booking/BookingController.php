@@ -29,16 +29,66 @@ class BookingController extends Controller
         ]);
     }
 
+    public function guestForm(): Response
+    {
+        return Inertia::render('bookings/pages/GuestBookingForm');
+    }
+
+    public function storeGuest(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'vehicle_id'     => 'required|exists:vehicles,id',
+            'customer_name'  => 'required|string|max:150',
+            'customer_phone' => 'required|string|max:20',
+            'customer_email' => 'required|email|max:150',
+            'start_date'     => 'required|date|after_or_equal:today',
+            'end_date'       => 'required|date|after_or_equal:start_date',
+            'notes'          => 'nullable|string',
+        ]);
+
+        $data['mode'] = 'guest';
+        $booking = $this->bookingService->createGuestBooking($data);
+        $this->contractService->createForBooking($booking);
+
+        try {
+            $recipients = \App\Models\User::role(['owner', 'admin'])->get();
+            \Illuminate\Support\Facades\Notification::send(
+                $recipients,
+                new \App\Notifications\NewBookingNotification($booking)
+            );
+        } catch (\Throwable $e) {}
+
+        // Store in session so only this browser session can view the success page
+        session(['guest_booking_number' => $booking->booking_number]);
+
+        return redirect()->route('booking.guest.success', $booking->booking_number);
+    }
+
+    public function guestSuccess(string $bookingNumber): Response
+    {
+        // Only the session that submitted the booking may view this page
+        if (session('guest_booking_number') !== $bookingNumber) {
+            abort(404);
+        }
+
+        $booking = Booking::with('vehicle:id,brand,model,license_plate')
+            ->where('booking_number', $bookingNumber)
+            ->firstOrFail([
+                'id', 'booking_number', 'vehicle_id',
+                'customer_name', 'customer_phone', 'customer_email',
+                'start_date', 'end_date', 'total_days', 'total_price', 'price_per_day',
+                'status',
+            ]);
+
+        return Inertia::render('bookings/pages/GuestBookingSuccess', [
+            'booking' => $booking,
+        ]);
+    }
+
     public function create(): Response
     {
-        $availableVehicles = \App\Models\Vehicle::where('status', 'available')
-            ->orderBy('brand')
-            ->orderBy('model')
-            ->get(['id', 'brand', 'model', 'year', 'license_plate', 'price_per_day', 'transmission', 'seat_capacity']);
-
         return Inertia::render('bookings/pages/BookingForm', [
-            'booking'           => null,
-            'availableVehicles' => $availableVehicles,
+            'booking' => null,
         ]);
     }
 

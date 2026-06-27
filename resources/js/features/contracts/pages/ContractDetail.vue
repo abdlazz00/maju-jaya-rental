@@ -1,7 +1,17 @@
 <template>
-  <AdminLayout :title="`Kontrak ${contract.contract_number}`" :subtitle="`Booking Ref: ${contract.booking?.booking_number}`">
+  <AdminLayout :title="`Kontrak ${contract.contract_number}`" :subtitle="`Booking Ref: ${contract.booking?.booking_number}`" :breadcrumbs="breadcrumbs">
     <template #topbar-actions>
       <div style="display: flex; gap: 0.5rem">
+        <!-- Share link button -->
+        <button @click="copyShareLink" class="nb-btn nb-btn-sm" :class="linkCopied ? 'nb-btn-success' : 'nb-btn-outline'">
+          <svg v-if="!linkCopied" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          {{ linkCopied ? 'Link Disalin!' : 'Bagikan ke Customer' }}
+        </button>
         <a :href="`/${$page.props.auth.role_prefix}/contracts/${contract.id}/pdf`" class="nb-btn nb-btn-primary nb-btn-sm" target="_blank">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -100,6 +110,88 @@
           </div>
         </div>
 
+        <!-- Panel Pembayaran -->
+        <div v-if="['confirmed', 'returned', 'closed'].includes(contract.status)" class="nb-card">
+          <p class="nb-section-title" style="margin-bottom: 1.25rem">Pembayaran</p>
+
+          <!-- DP Section -->
+          <div style="padding-bottom: 1.25rem; border-bottom: 2px dashed #e5e7eb">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem">
+              <div>
+                <p style="font-weight: 700; font-size: 0.9rem">Uang Muka (DP {{ contract.dp_percentage }}%)</p>
+                <p style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 900; margin-top: 0.125rem">{{ formatRupiah(computedDpAmount) }}</p>
+              </div>
+              <span v-if="contract.dp_paid" class="nb-badge nb-badge-green">Lunas</span>
+              <span v-else class="nb-badge nb-badge-yellow">Belum Bayar</span>
+            </div>
+
+            <div v-if="contract.dp_paid" style="background: #f9fafb; border: 1.5px solid #e5e7eb; padding: 0.6rem 0.75rem; font-size: 0.8rem; margin-bottom: 0.5rem">
+              <p>Dibayar: <strong>{{ formatDate(contract.dp_paid_at) }}</strong></p>
+              <p>Metode: <strong style="text-transform: uppercase">{{ contract.dp_payment_method }}</strong></p>
+            </div>
+
+            <div v-if="!contract.dp_paid" style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+              <select v-model="dpMethod" class="nb-input" style="flex: 1; font-size: 0.85rem; padding: 0.35rem 0.5rem; height: auto">
+                <option value="">Metode Bayar...</option>
+                <option value="cash">Tunai (Cash)</option>
+                <option value="transfer">Transfer Bank</option>
+                <option value="qris">QRIS</option>
+              </select>
+              <button @click="recordDpPayment" :disabled="!dpMethod || submittingDp" class="nb-btn nb-btn-primary nb-btn-sm" style="white-space: nowrap">
+                {{ submittingDp ? 'Menyimpan...' : 'Catat DP' }}
+              </button>
+            </div>
+            <div v-else style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+              <a :href="`/${prefix}/contracts/${contract.id}/receipt/dp`" target="_blank" class="nb-btn nb-btn-outline nb-btn-sm" style="flex: 1; justify-content: center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 14px; height: 14px">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                </svg>
+                Cetak Kwitansi DP
+              </a>
+            </div>
+          </div>
+
+          <!-- Final Payment Section -->
+          <div v-if="['returned', 'closed'].includes(contract.status)" style="padding-top: 1.25rem">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem">
+              <div>
+                <p style="font-weight: 700; font-size: 0.9rem">Pelunasan</p>
+                <p style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 900; margin-top: 0.125rem">{{ formatRupiah(computedFinalAmount) }}</p>
+                <p v-if="contract.late_days > 0" style="font-size: 0.75rem; color: var(--color-red-dark); margin-top: 0.125rem">
+                  Termasuk denda {{ contract.late_days }} hari
+                </p>
+              </div>
+              <span v-if="contract.final_paid" class="nb-badge nb-badge-green">Lunas</span>
+              <span v-else class="nb-badge nb-badge-red">Belum Lunas</span>
+            </div>
+
+            <div v-if="contract.final_paid" style="background: #f9fafb; border: 1.5px solid #e5e7eb; padding: 0.6rem 0.75rem; font-size: 0.8rem; margin-bottom: 0.5rem">
+              <p>Dibayar: <strong>{{ formatDate(contract.final_paid_at) }}</strong></p>
+              <p>Metode: <strong style="text-transform: uppercase">{{ contract.final_payment_method }}</strong></p>
+            </div>
+
+            <div v-if="!contract.final_paid" style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+              <select v-model="finalMethod" class="nb-input" style="flex: 1; font-size: 0.85rem; padding: 0.35rem 0.5rem; height: auto">
+                <option value="">Metode Bayar...</option>
+                <option value="cash">Tunai (Cash)</option>
+                <option value="transfer">Transfer Bank</option>
+                <option value="qris">QRIS</option>
+              </select>
+              <button @click="recordFinalPayment" :disabled="!finalMethod || submittingFinal" class="nb-btn nb-btn-success nb-btn-sm" style="white-space: nowrap">
+                {{ submittingFinal ? 'Menyimpan...' : 'Catat Pelunasan' }}
+              </button>
+            </div>
+            <div v-else style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+              <a :href="`/${prefix}/contracts/${contract.id}/receipt/final`" target="_blank" class="nb-btn nb-btn-outline nb-btn-sm" style="flex: 1; justify-content: center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 14px; height: 14px">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                </svg>
+                Cetak Kwitansi Pelunasan
+              </a>
+            </div>
+          </div>
+        </div>
+
         <!-- Dokumen Jaminan -->
         <div class="nb-card">
           <p class="nb-section-title">Dokumen Jaminan</p>
@@ -190,12 +282,9 @@
           </div>
 
           <div v-else-if="contract.status === 'returned'">
-            <button @click="updateStatus('closed')" class="nb-btn nb-btn-success" style="width: 100%; justify-content: center">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              Tutup Kontrak (Selesai)
-            </button>
+            <div class="nb-alert" style="font-size: 0.8rem; border-color: var(--color-yellow); background: #fefce8">
+              Unit telah dikembalikan. Lakukan pencatatan pelunasan di panel <strong>Pembayaran</strong> untuk menutup kontrak ini.
+            </div>
           </div>
 
           <div v-else class="nb-alert nb-alert-success" style="font-size: 0.85rem">
@@ -285,7 +374,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
@@ -297,7 +386,67 @@ const props = defineProps({
   documents: { type: Object, default: () => ({}) },
 });
 
+const breadcrumbs = computed(() => [
+  { label: 'Dashboard', href: `/${prefix}/dashboard` },
+  { label: 'Kontrak', href: `/${prefix}/contracts` },
+  { label: props.contract.contract_number },
+]);
+
 const actualReturnDate = ref(props.contract.actual_return_date || new Date().toISOString().split('T')[0]);
+
+// Calculated values — fall back to on-the-fly calc for old contracts where dp_amount wasn't stored
+const computedDpAmount = computed(() => {
+  const stored = Number(props.contract.dp_amount ?? 0);
+  if (stored > 0) return stored;
+  const total = Number(props.contract.booking?.total_price ?? 0);
+  const pct   = Number(props.contract.dp_percentage ?? 50);
+  return Math.round(total * pct / 100);
+});
+
+// Always recalculate from components — don't trust stored final_amount which may have been
+// computed when dp_amount was still 0 (contracts created before payment columns were added)
+const computedFinalAmount = computed(() => {
+  const total   = Number(props.contract.booking?.total_price ?? 0);
+  const dp      = computedDpAmount.value;
+  const lateFee = Number(props.contract.total_late_fee ?? 0);
+  return Math.max(0, total - dp + lateFee);
+});
+
+const dpMethod      = ref('');
+const finalMethod   = ref('');
+const submittingDp    = ref(false);
+const submittingFinal = ref(false);
+
+function recordDpPayment() {
+  if (!dpMethod.value) return;
+  submittingDp.value = true;
+  router.post(`/${prefix}/contracts/${props.contract.id}/payment/dp`, {
+    payment_method: dpMethod.value,
+  }, {
+    preserveScroll: true,
+    onFinish: () => { submittingDp.value = false; },
+  });
+}
+
+function recordFinalPayment() {
+  if (!finalMethod.value) return;
+  submittingFinal.value = true;
+  router.post(`/${prefix}/contracts/${props.contract.id}/payment/final`, {
+    payment_method: finalMethod.value,
+  }, {
+    preserveScroll: true,
+    onFinish: () => { submittingFinal.value = false; },
+  });
+}
+
+const linkCopied = ref(false);
+function copyShareLink() {
+  const url = `${window.location.origin}/kontrak/${props.contract.share_token}`;
+  navigator.clipboard.writeText(url).then(() => {
+    linkCopied.value = true;
+    setTimeout(() => { linkCopied.value = false; }, 2500);
+  });
+}
 
 const filesToUpload = reactive({
   guarantee_doc:      null,

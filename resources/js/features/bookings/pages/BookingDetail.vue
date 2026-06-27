@@ -2,6 +2,7 @@
   <AdminLayout
     :title="`Booking ${booking.booking_number}`"
     :subtitle="booking.customer_name"
+    :breadcrumbs="breadcrumbs"
   >
     <template #topbar-actions>
       <Link :href="`/${$page.props.auth.role_prefix}/bookings`" class="nb-btn nb-btn-outline nb-btn-sm">
@@ -230,7 +231,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
@@ -240,6 +241,12 @@ const props = defineProps({
 
 const page = usePage();
 const prefix = page.props.auth.role_prefix || 'admin';
+
+const breadcrumbs = computed(() => [
+  { label: 'Dashboard', href: `/${prefix}/dashboard` },
+  { label: 'Booking', href: `/${prefix}/bookings` },
+  { label: props.booking.booking_number },
+]);
 
 const showCancelModal = ref(false);
 const statusFlow = [

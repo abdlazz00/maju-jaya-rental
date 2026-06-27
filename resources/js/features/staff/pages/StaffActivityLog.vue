@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout :title="`Log Aktivitas: ${staff.name}`" :subtitle="`Audit logs untuk staff ${staff.email}`">
+  <AdminLayout :title="`Log Aktivitas: ${staff.name}`" :subtitle="`Audit logs untuk staff ${staff.email}`" :breadcrumbs="breadcrumbs">
     <template #topbar-actions>
       <Link href="/owner/staff" class="nb-btn nb-btn-outline nb-btn-sm">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
@@ -70,13 +70,21 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
-defineProps({
+const props = defineProps({
   staff: { type: Object, required: true },
   logs:  { type: Object, required: true },
 });
+
+const _prefix = usePage().props.auth?.role_prefix || 'owner';
+const breadcrumbs = [
+  { label: 'Dashboard', href: `/${_prefix}/dashboard` },
+  { label: 'Staff', href: `/${_prefix}/staff` },
+  { label: props.staff.name, href: `/${_prefix}/staff/${props.staff.id}` },
+  { label: 'Log Aktivitas' },
+];
 
 function formatDateTime(d) {
   if (!d) return '-';

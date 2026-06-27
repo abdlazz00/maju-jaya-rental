@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout :title="isEdit ? 'Edit Kendaraan' : 'Tambah Kendaraan'">
+  <AdminLayout :title="isEdit ? 'Edit Kendaraan' : 'Tambah Kendaraan'" :breadcrumbs="breadcrumbs">
     <div style="max-width: 48rem">
       <form @submit.prevent="submit">
         <!-- Informasi Dasar -->
@@ -153,6 +153,14 @@ const props = defineProps({
 const isEdit = computed(() => !!props.vehicle?.id);
 const existingPhotos = ref(props.vehicle?.photos ?? []);
 
+const page = usePage();
+const _prefix = page.props.auth?.role_prefix || 'admin';
+const breadcrumbs = computed(() => [
+  { label: 'Dashboard', href: `/${_prefix}/dashboard` },
+  { label: 'Kendaraan', href: `/${_prefix}/vehicles` },
+  { label: isEdit.value ? 'Edit Kendaraan' : 'Tambah Kendaraan' },
+]);
+
 const form = useForm({
   brand:             props.vehicle?.brand ?? '',
   model:             props.vehicle?.model ?? '',
@@ -176,16 +184,14 @@ const newPhotos = ref([]);
 
 function submit() {
   const prefix = usePage().props.auth.role_prefix || 'admin';
-  form.photos = newPhotos.value;
+  const photos = [...newPhotos.value];
+
   if (isEdit.value) {
-    form.post(`/${prefix}/vehicles/${props.vehicle.id}`, {
-      forceFormData: true,
-      method: 'put',
-    });
+    form.transform(data => ({ ...data, photos, _method: 'PUT' }))
+        .post(`/${prefix}/vehicles/${props.vehicle.id}`, { forceFormData: true });
   } else {
-    form.post(`/${prefix}/vehicles`, {
-      forceFormData: true,
-    });
+    form.transform(data => ({ ...data, photos }))
+        .post(`/${prefix}/vehicles`, { forceFormData: true });
   }
 }
 

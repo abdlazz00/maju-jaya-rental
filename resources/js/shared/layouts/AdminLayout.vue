@@ -1,12 +1,11 @@
 <template>
   <div class="app-layout">
-    <!-- Sidebar -->
+    <!-- Sidebar (fixed) -->
     <aside
       class="nb-sidebar"
       :style="{
         width: collapsed ? '64px' : '260px',
         transition: 'width 0.25s ease',
-        overflow: 'hidden',
       }"
     >
       <!-- Logo / Brand -->
@@ -113,7 +112,6 @@
           width: 100%; padding: 0.625rem;
           background: rgba(255,255,255,0.05);
           border: none; border-top: 1px solid rgba(255,255,255,0.1);
-          border-bottom: 1px solid rgba(255,255,255,0.1);
           cursor: pointer; color: #9ca3af;
           transition: background 0.15s;
         "
@@ -133,91 +131,86 @@
         </svg>
         <span v-show="!collapsed" style="font-size: 0.7rem; margin-left: 0.5rem; color: #9ca3af">Ciutkan</span>
       </button>
-
-      <!-- User info + Logout -->
-      <div
-        :style="{
-          padding: collapsed ? '0.75rem 0' : '1rem',
-          borderTop: '3px solid rgba(255,255,255,0.12)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: collapsed ? 'center' : 'stretch',
-          gap: '0.625rem',
-        }"
-      >
-        <!-- Avatar + info -->
-        <div
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.625rem',
-            justifyContent: collapsed ? 'center' : 'flex-start',
-          }"
-        >
-          <div
-            class="flex items-center justify-center font-black text-black flex-shrink-0"
-            style="width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #facc15; border: 2px solid white; font-size: 0.875rem"
-            :title="collapsed ? ($page.props.auth.user?.name ?? '') : ''"
-          >
-            {{ userInitial }}
-          </div>
-          <div
-            v-show="!collapsed"
-            style="min-width: 0; overflow: hidden"
-          >
-            <p
-              class="font-bold text-white"
-              style="font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
-            >{{ $page.props.auth.user?.name }}</p>
-            <p class="text-gray-400 capitalize" style="font-size: 0.625rem">{{ userRole }}</p>
-          </div>
-        </div>
-
-        <!-- Logout button -->
-        <button
-          @click="logout"
-          :title="collapsed ? 'Keluar' : ''"
-          :style="{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '0.375rem',
-            width: '100%',
-            padding: collapsed ? '0.5rem' : '0.5rem 0.75rem',
-            background: '#dc2626',
-            border: '2px solid black',
-            borderRadius: '4px',
-            color: 'white',
-            fontWeight: 700,
-            fontSize: '0.75rem',
-            cursor: 'pointer',
-            boxShadow: '2px 2px 0 black',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            transition: 'all 0.1s',
-          }"
-          @mouseenter="e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'translate(2px,2px)' }"
-          @mouseleave="e => { e.currentTarget.style.boxShadow = '2px 2px 0 black'; e.currentTarget.style.transform = '' }"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px; flex-shrink: 0">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span v-show="!collapsed">Keluar</span>
-        </button>
-      </div>
     </aside>
 
     <!-- Main Content -->
-    <div class="nb-main-content">
+    <div
+      class="nb-main-content"
+      :style="{
+        marginLeft: collapsed ? '64px' : '260px',
+        transition: 'margin-left 0.25s ease',
+      }"
+    >
       <!-- Topbar -->
       <header class="nb-topbar">
+        <!-- Left: breadcrumbs + title -->
         <div>
+          <nav
+            v-if="breadcrumbs.length"
+            style="display: flex; align-items: center; gap: 0.375rem; margin-bottom: 0.2rem; flex-wrap: wrap"
+          >
+            <template v-for="(crumb, i) in breadcrumbs" :key="i">
+              <Link
+                v-if="crumb.href"
+                :href="crumb.href"
+                style="font-size: 0.68rem; font-weight: 700; color: #9ca3af; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; transition: color 0.15s"
+                @mouseenter="e => e.currentTarget.style.color = '#111'"
+                @mouseleave="e => e.currentTarget.style.color = '#9ca3af'"
+              >{{ crumb.label }}</Link>
+              <span
+                v-else
+                style="font-size: 0.68rem; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 0.05em"
+              >{{ crumb.label }}</span>
+              <span
+                v-if="i < breadcrumbs.length - 1"
+                style="font-size: 0.65rem; color: #d1d5db; user-select: none"
+              >/</span>
+            </template>
+          </nav>
           <h2 class="font-black text-black" style="font-size: 1.1rem">{{ title }}</h2>
           <p v-if="subtitle" class="text-gray-500" style="font-size: 0.75rem">{{ subtitle }}</p>
         </div>
-        <div style="display: flex; align-items: center; gap: 1rem">
-          <NotificationBell />
+
+        <!-- Right: actions + notifications + user -->
+        <div style="display: flex; align-items: center; gap: 0.75rem">
           <slot name="topbar-actions" />
+          <NotificationBell />
+
+          <!-- User info -->
+          <div style="display: flex; align-items: center; gap: 0.625rem; padding-left: 0.75rem; border-left: 2px solid #e5e7eb">
+            <div
+              class="flex items-center justify-center font-black text-black flex-shrink-0"
+              style="width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #facc15; border: 2px solid black; font-size: 0.8rem"
+            >
+              {{ userInitial }}
+            </div>
+            <div style="min-width: 0; display: none" class="sm:block">
+              <p
+                class="font-bold text-black"
+                style="font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; line-height: 1.2"
+              >{{ $page.props.auth.user?.name }}</p>
+              <p class="text-gray-400 capitalize" style="font-size: 0.62rem">{{ userRole }}</p>
+            </div>
+            <button
+              @click="logout"
+              title="Keluar"
+              style="
+                display: flex; align-items: center; justify-content: center; gap: 0.3rem;
+                padding: 0.375rem 0.625rem;
+                background: #dc2626; border: 2px solid black; color: white;
+                font-weight: 700; font-size: 0.68rem; cursor: pointer;
+                box-shadow: 2px 2px 0 black; text-transform: uppercase; letter-spacing: 0.05em;
+                transition: all 0.1s; flex-shrink: 0;
+              "
+              @mouseenter="e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'translate(2px,2px)' }"
+              @mouseleave="e => { e.currentTarget.style.boxShadow = '2px 2px 0 black'; e.currentTarget.style.transform = '' }"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 13px; height: 13px; flex-shrink: 0">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span>Keluar</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -257,8 +250,9 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import NotificationBell from '@/shared/components/NotificationBell.vue';
 
 defineProps({
-  title:    { type: String, default: 'Admin Panel' },
-  subtitle: { type: String, default: '' },
+  title:       { type: String, default: 'Admin Panel' },
+  subtitle:    { type: String, default: '' },
+  breadcrumbs: { type: Array,  default: () => [] },
 });
 
 // Collapse state persisted to localStorage

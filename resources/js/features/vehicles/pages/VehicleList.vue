@@ -7,27 +7,43 @@
     </template>
 
     <!-- Filters -->
-    <div class="flex flex-wrap gap-3 mb-5">
-      <input
-        v-model="localFilters.search"
-        type="text"
-        placeholder="Cari merek, model, nopol..."
-        class="nb-input"
-        style="max-width: 280px"
-        @input="debounceFilter"
-      />
-      <select v-model="localFilters.status" class="nb-input" style="width: auto" @change="applyFilters">
-        <option value="">Semua Status</option>
-        <option value="available">Tersedia</option>
-        <option value="rented">Disewa</option>
-        <option value="maintenance">Maintenance</option>
-      </select>
+    <div style="display: flex; gap: 0.875rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: flex-end">
+      <div style="flex: 1; min-width: 220px">
+        <label class="nb-label">Cari Kendaraan</label>
+        <div style="position: relative">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            style="width: 16px; height: 16px; position: absolute; left: 0.625rem; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            v-model="localFilters.search"
+            type="text"
+            placeholder="Cari merek, model, nopol..."
+            class="nb-input"
+            style="padding-left: 2.25rem"
+            @input="debounceFilter"
+          />
+        </div>
+      </div>
+      <div style="min-width: 160px">
+        <label class="nb-label">Status</label>
+        <select v-model="localFilters.status" class="nb-input" @change="applyFilters">
+          <option value="">Semua Status</option>
+          <option value="available">Tersedia</option>
+          <option value="rented">Disewa</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+      </div>
       <button
         v-if="localFilters.search || localFilters.status"
         @click="clearFilters"
-        class="nb-btn nb-btn-outline nb-btn-sm"
+        class="nb-btn nb-btn-outline"
+        style="align-self: flex-end"
       >
-        ✕ Reset
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        Reset
       </button>
     </div>
 

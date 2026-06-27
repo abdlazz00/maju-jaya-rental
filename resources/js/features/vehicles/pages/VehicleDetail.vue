@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout :title="`${vehicle.brand} ${vehicle.model}`" :subtitle="vehicle.license_plate">
+  <AdminLayout :title="`${vehicle.brand} ${vehicle.model}`" :subtitle="vehicle.license_plate" :breadcrumbs="breadcrumbs">
     <template #topbar-actions>
       <div class="flex gap-2">
         <Link :href="`/${$page.props.auth.role_prefix}/vehicles/${vehicle.id}/edit`" class="nb-btn nb-btn-dark">
@@ -209,6 +209,12 @@ const props = defineProps({
 
 const activePhoto    = ref(0);
 const showDeleteModal = ref(false);
+
+const breadcrumbs = computed(() => [
+  { label: 'Dashboard', href: `/${prefix}/dashboard` },
+  { label: 'Kendaraan', href: `/${prefix}/vehicles` },
+  { label: props.vehicle ? `${props.vehicle.brand} ${props.vehicle.model}` : 'Detail' },
+]);
 
 function prevPhoto() {
   activePhoto.value = (activePhoto.value - 1 + props.vehicle.photos.length) % props.vehicle.photos.length;

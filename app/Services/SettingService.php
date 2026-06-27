@@ -22,6 +22,7 @@ class SettingService
             'company_address'  => Setting::getValue('company_address', 'Bandung, Jawa Barat'),
             'company_phone'    => Setting::getValue('company_phone', '+62 812 3456 7890'),
             'late_fee_per_day' => (float) Setting::getValue('late_fee_per_day', 0),
+            'dp_percentage'    => (float) Setting::getValue('dp_percentage', 50),
             'company_logo'     => Setting::getValue('company_logo', null),
         ];
     }

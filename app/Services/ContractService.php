@@ -7,6 +7,7 @@ use App\Models\RentalContract;
 use App\Models\Setting;
 use App\Repositories\ContractRepository;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ContractService
@@ -36,13 +37,18 @@ class ContractService
     public function createForBooking(Booking $booking): RentalContract
     {
         $lateFeePerDay = (float) Setting::getValue('late_fee_per_day', 0);
+        $dpPercentage  = (float) Setting::getValue('dp_percentage', 50);
+        $dpAmount      = round($booking->total_price * $dpPercentage / 100);
 
         return $this->repo->create([
             'contract_number'    => $this->generateContractNumber(),
+            'share_token'        => Str::random(48),
             'booking_id'         => $booking->id,
             'status'             => 'pending',
             'agreed_return_date' => $booking->end_date,
             'late_fee_per_day'   => $lateFeePerDay,
+            'dp_percentage'      => $dpPercentage,
+            'dp_amount'          => $dpAmount,
         ]);
     }
 
@@ -97,10 +103,13 @@ class ContractService
         if ($newStatus === 'returned') {
             $actualReturn = $extra['actual_return_date'] ?? now()->toDateString();
             $updateData['actual_return_date'] = $actualReturn;
-            // Calculate late days and fee
             [$lateDays, $totalLateFee] = $this->calculateLateFee($contract, $actualReturn);
             $updateData['late_days']      = $lateDays;
             $updateData['total_late_fee'] = $totalLateFee;
+            // Calculate remaining payment after DP
+            $totalPrice  = (float) $contract->booking->total_price;
+            $dpPaid      = (float) ($contract->dp_amount ?? 0);
+            $updateData['final_amount'] = max(0, $totalPrice - $dpPaid + $totalLateFee);
         }
 
         if ($newStatus === 'closed') {
@@ -108,6 +117,66 @@ class ContractService
         }
 
         return $this->repo->update($contract, $updateData);
+    }
+
+    // ─── Payment Recording ────────────────────────────────────────────────
+
+    public function recordDpPayment(RentalContract $contract, string $method): RentalContract
+    {
+        $updateData = [
+            'dp_paid'           => true,
+            'dp_paid_at'        => now(),
+            'dp_payment_method' => $method,
+        ];
+
+        // Recalculate dp_amount for contracts created before payment columns were added
+        if (!$contract->dp_amount || (float) $contract->dp_amount === 0.0) {
+            $contract->loadMissing('booking');
+            $dpPercentage = (float) ($contract->dp_percentage ?: Setting::getValue('dp_percentage', 50));
+            $updateData['dp_percentage'] = $dpPercentage;
+            $updateData['dp_amount']     = round((float) $contract->booking->total_price * $dpPercentage / 100);
+        }
+
+        return $this->repo->update($contract, $updateData);
+    }
+
+    public function recordFinalPayment(RentalContract $contract, string $method): RentalContract
+    {
+        $updateData = [
+            'final_paid'           => true,
+            'final_paid_at'        => now(),
+            'final_payment_method' => $method,
+        ];
+
+        // Recalculate final_amount for contracts that skipped the 'returned' calculation
+        if (!$contract->final_amount || (float) $contract->final_amount === 0.0) {
+            $contract->loadMissing('booking');
+            $totalPrice   = (float) $contract->booking->total_price;
+            $dpAmount     = (float) ($contract->dp_amount ?? 0);
+            $totalLateFee = (float) ($contract->total_late_fee ?? 0);
+            $updateData['final_amount'] = max(0, $totalPrice - $dpAmount + $totalLateFee);
+        }
+
+        if ($contract->status === 'returned') {
+            $updateData['status']    = 'closed';
+            $updateData['closed_at'] = now();
+        }
+
+        $contract = $this->repo->update($contract, $updateData);
+
+        // Auto-complete booking and release vehicle when contract is closed
+        if ($contract->status === 'closed') {
+            $contract->loadMissing('booking.vehicle');
+            $booking = $contract->booking;
+            if ($booking && $booking->status === 'active') {
+                $booking->update(['status' => 'completed']);
+            }
+            if ($booking?->vehicle) {
+                $booking->vehicle->update(['status' => 'available']);
+            }
+        }
+
+        return $contract;
     }
 
     // ─── Late Fee Calculation ─────────────────────────────────────────────────

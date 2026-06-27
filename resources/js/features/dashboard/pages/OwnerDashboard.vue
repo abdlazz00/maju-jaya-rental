@@ -64,41 +64,94 @@
         <div class="nb-card" style="background: white">
           <p class="nb-section-title">Tren Pendapatan Bulanan</p>
           
-          <!-- Bar Graph (CSS & SVG Grid) -->
-          <div style="margin-top: 1.5rem; border-left: 3px solid black; border-bottom: 3px solid black; height: 260px; padding: 1rem 0.5rem 0; display: flex; align-items: flex-end; justify-content: space-around; position: relative">
-            
-            <!-- Grid Lines Background -->
-            <div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; opacity: 0.1; padding-bottom: 2px">
-              <div style="border-top: 1px dashed black; width: 100%"></div>
-              <div style="border-top: 1px dashed black; width: 100%"></div>
-              <div style="border-top: 1px dashed black; width: 100%"></div>
-              <div style="border-top: 1px dashed black; width: 100%"></div>
-            </div>
+          <!-- Bar Graph -->
+          <div style="margin-top: 1.5rem">
+            <div style="display: flex; align-items: flex-start">
 
-            <!-- Individual Bars -->
-            <div v-for="m in stats.monthly_revenue" :key="m.month" style="display: flex; flex-direction: column; align-items: center; width: 7%; height: 100%; justify-content: flex-end">
-              <div 
-                class="nb-card" 
-                :title="`${m.month}: ${formatRupiah(m.revenue)}`"
-                style="
-                  width: 100%; 
-                  padding: 0; 
-                  border-bottom: none;
-                  border-radius: 0;
-                  box-shadow: 2px -2px 0 black;
-                  background: var(--color-yellow);
-                  transition: height 0.3s ease;
-                " 
-                :style="{ height: getBarHeight(m.revenue) }"
-              ></div>
-              <span style="font-size: 0.6rem; font-weight: 700; transform: rotate(-45deg) translate(-10px, 10px); white-space: nowrap; margin-top: 0.5rem">
-                {{ m.month.split(' ')[0] }}
-              </span>
-            </div>
+              <!-- Y-axis labels (5 levels: 100% → 0) -->
+              <div style="width: 52px; height: 220px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-right: 7px">
+                <span style="font-size: 0.57rem; font-weight: 700; color: #6b7280; line-height: 1; white-space: nowrap">{{ formatShort(maxRevenue) }}</span>
+                <span style="font-size: 0.57rem; font-weight: 700; color: #6b7280; line-height: 1; white-space: nowrap">{{ formatShort(maxRevenue * 0.75) }}</span>
+                <span style="font-size: 0.57rem; font-weight: 700; color: #6b7280; line-height: 1; white-space: nowrap">{{ formatShort(maxRevenue * 0.5) }}</span>
+                <span style="font-size: 0.57rem; font-weight: 700; color: #6b7280; line-height: 1; white-space: nowrap">{{ formatShort(maxRevenue * 0.25) }}</span>
+                <span style="font-size: 0.57rem; font-weight: 700; color: #6b7280; line-height: 1">0</span>
+              </div>
 
+              <!-- Right: bars + x-axis -->
+              <div style="flex: 1; min-width: 0">
+                <!-- Bars area -->
+                <div style="border-left: 3px solid black; border-bottom: 3px solid black; height: 220px; padding: 0 4px; display: flex; align-items: flex-end; justify-content: space-around; position: relative; overflow: visible">
+
+                  <!-- Grid lines (5, matching Y labels) -->
+                  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none">
+                    <div style="border-top: 1px dashed #d1d5db; width: 100%"></div>
+                    <div style="border-top: 1px dashed #d1d5db; width: 100%"></div>
+                    <div style="border-top: 1px dashed #d1d5db; width: 100%"></div>
+                    <div style="border-top: 1px dashed #d1d5db; width: 100%"></div>
+                    <div style="border-top: 1px dashed #d1d5db; width: 100%"></div>
+                  </div>
+
+                  <!-- Individual Bars -->
+                  <div
+                    v-for="m in stats.monthly_revenue"
+                    :key="m.month"
+                    style="width: 7%; height: 100%; display: flex; align-items: flex-end; position: relative; cursor: pointer"
+                    @mouseenter="hoveredBar = m"
+                    @mouseleave="hoveredBar = null"
+                  >
+                    <!-- Hover Tooltip -->
+                    <div
+                      v-if="hoveredBar === m"
+                      style="
+                        position: absolute;
+                        bottom: calc(100% + 10px);
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: #111;
+                        color: #fff;
+                        padding: 6px 10px;
+                        white-space: nowrap;
+                        z-index: 20;
+                        border: 2px solid black;
+                        box-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+                        pointer-events: none;
+                        text-align: center;
+                        line-height: 1.5;
+                      "
+                    >
+                      <div style="font-size: 0.58rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em">{{ m.month }}</div>
+                      <div style="font-size: 0.75rem; font-weight: 900; color: #facc15; margin-top: 1px">{{ formatRupiah(m.revenue) }}</div>
+                      <!-- Arrow -->
+                      <div style="position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid #111"></div>
+                    </div>
+
+                    <!-- Bar -->
+                    <div
+                      class="nb-card"
+                      style="width: 100%; padding: 0; border-bottom: none; border-radius: 0; transition: height 0.3s ease, background 0.15s, box-shadow 0.15s"
+                      :style="{
+                        height: getBarHeight(m.revenue),
+                        background: hoveredBar === m ? '#22c55e' : 'var(--color-yellow)',
+                        boxShadow: hoveredBar === m ? '2px -2px 0 #15803d' : '2px -2px 0 black',
+                      }"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- X-axis labels -->
+                <div style="display: flex; justify-content: space-around; padding: 6px 4px 0; margin-left: 3px">
+                  <div
+                    v-for="m in stats.monthly_revenue"
+                    :key="m.month"
+                    style="width: 7%; text-align: center; min-width: 0"
+                  >
+                    <div style="font-size: 0.62rem; font-weight: 800; color: #374151; white-space: nowrap">{{ m.month.split(' ')[0].slice(0, 3) }}</div>
+                    <div style="font-size: 0.5rem; color: #9ca3af; white-space: nowrap; margin-top: 1px">{{ m.month.split(' ')[1] }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <!-- Margin to clear rotated labels -->
-          <div style="height: 25px"></div>
         </div>
 
         <!-- Busiest Vehicles (Ranking) -->
@@ -136,12 +189,14 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import AdminLayout from '@/shared/layouts/AdminLayout.vue';
 
 const props = defineProps({
   stats: { type: Object, required: true },
 });
+
+const hoveredBar = ref(null);
 
 // Calculate height dynamically based on max value in list
 const maxRevenue = computed(() => {
@@ -160,5 +215,11 @@ function formatRupiah(value) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency', currency: 'IDR', minimumFractionDigits: 0,
   }).format(value);
+}
+
+function formatShort(value) {
+  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}jt`;
+  if (value >= 1000) return `${Math.round(value / 1000)}rb`;
+  return String(Math.round(value));
 }
 </script>

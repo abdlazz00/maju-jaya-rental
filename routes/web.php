@@ -12,6 +12,17 @@ use App\Http\Controllers\Vehicle\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Public contract share link (no auth required)
+Route::get('kontrak/{shareToken}', [ContractController::class, 'publicView'])->name('contract.public');
+
+// Public vehicle availability check (no auth required)
+Route::get('vehicles/check-available', [VehicleController::class, 'available'])->name('vehicles.check-available');
+
+// Guest booking — no login required
+Route::get('book', [BookingController::class, 'guestForm'])->name('booking.guest');
+Route::post('book', [BookingController::class, 'storeGuest'])->name('booking.guest.store');
+Route::get('book/berhasil/{bookingNumber}', [BookingController::class, 'guestSuccess'])->name('booking.guest.success');
+
 Route::get('/', function () {
     $vehicles = \App\Models\Vehicle::with('photos')
         ->where('status', 'available')
@@ -64,6 +75,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
 
     // Operations for Owner
+    Route::get('vehicles/available', [VehicleController::class, 'available'])->name('vehicles.available');
     Route::resource('vehicles', VehicleController::class);
     Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])->name('vehicles.update-status');
     Route::delete('vehicles/photos/{photo}', [VehicleController::class, 'destroyPhoto'])->name('vehicles.photos.destroy');
@@ -80,7 +92,11 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::post('contracts/{contract}/documents', [ContractController::class, 'uploadDocument'])->name('contracts.documents.upload');
     Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
     Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
-    
+    Route::post('contracts/{contract}/payment/dp', [ContractController::class, 'recordDpPayment'])->name('contracts.payment.dp');
+    Route::post('contracts/{contract}/payment/final', [ContractController::class, 'recordFinalPayment'])->name('contracts.payment.final');
+    Route::get('contracts/{contract}/receipt/dp', [ContractController::class, 'receiptDp'])->name('contracts.receipt.dp');
+    Route::get('contracts/{contract}/receipt/final', [ContractController::class, 'receiptFinal'])->name('contracts.receipt.final');
+
     Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
 });
 
@@ -108,6 +124,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
 
     // Operations for Admin
+    Route::get('vehicles/available', [VehicleController::class, 'available'])->name('vehicles.available');
     Route::resource('vehicles', VehicleController::class);
     Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])->name('vehicles.update-status');
     Route::delete('vehicles/photos/{photo}', [VehicleController::class, 'destroyPhoto'])->name('vehicles.photos.destroy');
@@ -124,6 +141,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('contracts/{contract}/documents', [ContractController::class, 'uploadDocument'])->name('contracts.documents.upload');
     Route::delete('contracts/documents/{document}', [ContractController::class, 'destroyDocument'])->name('contracts.documents.destroy');
     Route::get('contracts/{contract}/pdf', [ContractController::class, 'exportPdf'])->name('contracts.pdf');
-    
+    Route::post('contracts/{contract}/payment/dp', [ContractController::class, 'recordDpPayment'])->name('contracts.payment.dp');
+    Route::post('contracts/{contract}/payment/final', [ContractController::class, 'recordFinalPayment'])->name('contracts.payment.final');
+    Route::get('contracts/{contract}/receipt/dp', [ContractController::class, 'receiptDp'])->name('contracts.receipt.dp');
+    Route::get('contracts/{contract}/receipt/final', [ContractController::class, 'receiptFinal'])->name('contracts.receipt.final');
+
     Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
 });

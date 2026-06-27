@@ -127,6 +127,7 @@ test('owner can view and update system settings', function () {
         'company_address'  => 'Bandung Barat',
         'company_phone'    => '082222222',
         'late_fee_per_day' => 75000,
+        'dp_percentage'    => 50,
         'company_logo'     => $logoFile,
     ]);
 

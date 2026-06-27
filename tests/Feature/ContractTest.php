@@ -132,7 +132,27 @@ test('admin can return contract with denda calculation', function () {
     expect((float) $fresh->total_late_fee)->toBe(200000.0);
 });
 
-test('admin can close returned contract', function () {
+test('admin can close returned contract via final payment', function () {
+    $admin    = contractAdmin();
+    $contract = createContract([
+        'status'             => 'returned',
+        'actual_return_date' => now()->toDateString(),
+        'dp_amount'          => 100000,
+        'final_amount'       => 100000,
+    ]);
+
+    $response = $this->actingAs($admin)->post("/admin/contracts/{$contract->id}/payment/final", [
+        'payment_method' => 'cash',
+    ]);
+
+    $response->assertRedirect();
+    $fresh = $contract->fresh();
+    expect($fresh->status)->toBe('closed');
+    expect($fresh->closed_at)->not->toBeNull();
+    expect($fresh->final_paid)->toBeTrue();
+});
+
+test('closing returned contract without payment is blocked', function () {
     $admin    = contractAdmin();
     $contract = createContract([
         'status'             => 'returned',
@@ -144,9 +164,8 @@ test('admin can close returned contract', function () {
     ]);
 
     $response->assertRedirect();
-    $fresh = $contract->fresh();
-    expect($fresh->status)->toBe('closed');
-    expect($fresh->closed_at)->not->toBeNull();
+    expect(session('error'))->toContain('pelunasan');
+    expect($contract->fresh()->status)->toBe('returned');
 });
 
 test('admin can upload guarantee document', function () {

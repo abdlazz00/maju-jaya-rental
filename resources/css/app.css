@@ -360,21 +360,25 @@ a {
 /* Sidebar Layout */
 .nb-sidebar {
     /* width is controlled dynamically via Vue :style binding */
-    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 40;
     background: var(--color-black);
     color: var(--color-white);
     border-right: var(--border-width) solid var(--border-color);
     display: flex;
     flex-direction: column;
-    flex-shrink: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .nb-main-content {
-    flex: 1;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    /* margin-left is controlled dynamically via Vue :style binding */
 }
 
 .nb-topbar {
@@ -384,6 +388,9 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
 }
 
 .nb-page-content {
@@ -421,7 +428,6 @@ a {
 
 /* App Layout */
 .app-layout {
-    display: flex;
     min-height: 100vh;
 }
 
