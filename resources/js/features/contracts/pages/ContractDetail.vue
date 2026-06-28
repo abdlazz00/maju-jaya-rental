@@ -539,7 +539,7 @@ const statusBadge = (s) => ({
 
 function formatDate(d) {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  return new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
 }
 
 function formatRupiah(value) {

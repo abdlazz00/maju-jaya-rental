@@ -89,7 +89,7 @@ const breadcrumbs = [
 function formatDateTime(d) {
   if (!d) return '-';
   const dateObj = new Date(d);
-  return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
-         dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }) + ' ' +
+         dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
 }
 </script>

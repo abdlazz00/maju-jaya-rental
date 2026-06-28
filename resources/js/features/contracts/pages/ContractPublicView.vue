@@ -237,7 +237,7 @@ const statusBadge = (s) => ({
 function formatDate(d) {
   if (!d) return '-';
   return new Date(d).toLocaleDateString('id-ID', {
-    weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
+    weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta',
   });
 }
 
