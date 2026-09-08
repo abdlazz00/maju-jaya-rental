@@ -13,7 +13,7 @@ php artisan reverb:start   # WebSocket server (real-time notifications)
 # Build
 npm run build
 
-# Testing — uses SQLite :memory: (defined in phpunit.xml)
+# Testing — Pest PHP, SQLite :memory: (defined in phpunit.xml)
 php artisan test                                    # All tests
 php artisan test --filter=BookingTest               # Single test file
 php artisan test tests/Feature/BookingTest.php      # Explicit path
@@ -32,6 +32,7 @@ php artisan app:check-overdue                       # Check late contracts + not
 - Test DB: SQLite in-memory (overridden in `phpunit.xml` — no extra config needed)
 - `ilike` is used in repositories (PostgreSQL case-insensitive) — tests work because SQLite treats `ilike` as `like`
 - Reverb WebSocket is optional for local dev; notification errors are silenced in controller try/catch
+- Feature tests are written in **Pest** syntax (`uses(RefreshDatabase::class)`, `beforeEach`, plain `it`/`test` closures), not PHPUnit test classes — follow the existing files' style when adding tests
 
 ## Architecture
 
