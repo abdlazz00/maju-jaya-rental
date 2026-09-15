@@ -1,0 +1,17 @@
+[Unit]
+Description=Maju Jaya Rental - Laravel serve on 4001
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/maju-jaya-rental
+ExecStart=/usr/bin/php /opt/maju-jaya-rental/artisan serve --host=0.0.0.0 --port=4001 --no-reload
+Restart=always
+RestartSec=3
+EnvironmentFile=-/opt/maju-jaya-rental/.env
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

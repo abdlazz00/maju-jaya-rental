@@ -78,6 +78,8 @@ php artisan db:seed --class=RolesSeeder && php artisan db:seed --class=OwnerSeed
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan queue:work --tries=1 &   # atau supervisor/systemd
 php artisan reverb:start --host=0.0.0.0 --port=8080 &  # jika pakai realtime
+# serve prod via systemd (jangan artisan serve tanpa --no-reload): lihat deploy/maju-jaya-rental.service
+# ExecStart harus pakai --no-reload agar PHP_CLI_SERVER_WORKERS dihormati; tanpa itu single-worker + usleep 500ms -> lag acak 500ms
 # cron scheduler untuk overdue check (PILIH SALAH SATU; routes/console.php saat ini BELUM wire Schedule::command):
 # Opsi A — wire dulu di routes/console.php:
 #   use Illuminate\Support\Facades\Schedule;
