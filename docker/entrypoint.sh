@@ -3,20 +3,34 @@ set -e
 
 # Wait for MySQL to accept connections (compose healthcheck already does, but keep for `docker run` without compose)
 if [ "$DB_CONNECTION" = "mysql" ] || [ "$DB_CONNECTION" = "mariadb" ]; then
-  echo "Waiting for MySQL at ${DB_HOST:-mysql}:${DB_PORT:-3306} ..."
+  DB_HOST="${DB_HOST:-mysql}"
+  DB_PORT="${DB_PORT:-3306}"
+  DB_USERNAME="${DB_USERNAME:-laravel}"
+  DB_PASSWORD="${DB_PASSWORD:-laravel}"
+  echo "Waiting for MySQL at ${DB_HOST}:${DB_PORT} ..."
+  DB_CONNECTED=0
   for i in $(seq 1 30); do
     if php -r "
+      \$host = getenv('DB_HOST') ?: '${DB_HOST}';
+      \$port = getenv('DB_PORT') ?: '${DB_PORT}';
+      \$user = getenv('DB_USERNAME') ?: '${DB_USERNAME}';
+      \$pass = getenv('DB_PASSWORD') ?: '${DB_PASSWORD}';
       try {
-        \$pdo = new PDO('mysql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT'), getenv('DB_USERNAME'), getenv('DB_PASSWORD'));
+        \$pdo = new PDO(\"mysql:host={\$host};port={\$port}\", \$user, \$pass);
         exit(0);
       } catch (Throwable \$e) { exit(1); }
     " 2>/dev/null; then
       echo "MySQL reachable."
+      DB_CONNECTED=1
       break
     fi
     echo "  retry $i/30 ..."
     sleep 2
   done
+  if [ "$DB_CONNECTED" -ne 1 ]; then
+    echo "Error: MySQL unreachable at ${DB_HOST}:${DB_PORT} after 60 seconds." >&2
+    exit 1
+  fi
 fi
 
 # Storage link & perms (idempotent)

@@ -1,6 +1,6 @@
 # Deploy — Maju Jaya Rental
 
-Monolitik Laravel 12 + Vue 3 Inertia. DB prod/dev PostgreSQL, test SQLite :memory:.
+Monolitik Laravel 12 + Vue 3 Inertia. DB prod/dev MySQL 8, test SQLite :memory:.
 
 ## 1. Stack & Versi (cek langsung)
 
@@ -8,7 +8,7 @@ Monolitik Laravel 12 + Vue 3 Inertia. DB prod/dev PostgreSQL, test SQLite :memor
 |---|---|---|
 | PHP | ^8.2 (Container runs 8.3) | composer.json, Dockerfile |
 | Laravel | ^12.0 | composer.json |
-| DB prod/dev | MySQL 8.0 (atau PostgreSQL/MariaDB) | config/database.php, .env.example, docker-compose.yml |
+| DB prod/dev | MySQL 8.0 | config/database.php, .env.example, docker-compose.yml |
 | DB test | sqlite :memory: | phpunit.xml |
 | Node | >=20, npm | README, package.json, Dockerfile |
 | Vite | ^6.0.11 + @tailwindcss/vite ^4 + laravel-vite-plugin ^1.2 | vite.config.js |
@@ -23,9 +23,9 @@ Docker artefacts tersedia di repo: `Dockerfile`, `docker-compose.yml`, `docker/e
 
 ## 2. Dependency & Requirement
 
-PHP ext wajib: pdo_mysql (atau pdo_pgsql), pdo_sqlite/sqlite3 (test), mbstring, openssl, bcmath, ctype, fileinfo, tokenizer, xml, gd — Laravel 12 default.
+PHP ext wajib: pdo_mysql, pdo_sqlite/sqlite3 (test), mbstring, openssl, bcmath, ctype, fileinfo, tokenizer, xml, gd — Laravel 12 default.
 Composer >=2, Node >=20.
-Database: MySQL 8+ (atau PostgreSQL 15+). Redis opsional (hanya jika REVERB_SCALING_ENABLED=true atau QUEUE=redis).
+Database: MySQL 8+. Redis opsional (hanya jika REVERB_SCALING_ENABLED=true atau QUEUE=redis).
 
 ### Deploy via Docker (Recommended)
 
@@ -46,7 +46,9 @@ docker compose logs -f app
 
 ```
 APP_NAME, APP_ENV, APP_KEY (php artisan key:generate), APP_DEBUG, APP_TIMEZONE=Asia/Jakarta, APP_URL
-DB_CONNECTION=pgsql, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+DB_CONNECTION=mysql, DB_HOST=mysql (dalam Docker; 127.0.0.1 hanya untuk bare metal), DB_PORT=3306, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+DB_EXTERNAL_PORT (port host untuk akses MySQL dari luar container, default 3306)
+MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD (kredensial init service mysql di docker-compose.yml; default fallback ke DB_*)
 SESSION_DRIVER=database, SESSION_LIFETIME, FILESYSTEM_DISK=public, QUEUE_CONNECTION=database, CACHE_STORE=database, BROADCAST_CONNECTION=reverb
 MAIL_MAILER, MAIL_HOST, MAIL_PORT, MAIL_FROM_ADDRESS
 REVERB_APP_ID, REVERB_APP_KEY, REVERB_APP_SECRET, REVERB_HOST, REVERB_PORT, REVERB_SCHEME
@@ -56,7 +58,7 @@ LOG_CHANNEL, LOG_LEVEL
 
 `grep env(` di config/ = ~60 keys, tapi sebagian besar punya default di config/*.php (contoh CACHE_PREFIX, DB_CACHE_*, REDIS_*, SQS_*, PUSHER_*, AWS_*). Tidak perlu diisi kecuali pakai layanan tersebut. `app/` tidak pakai `env()` langsung — semua via config() (audit `grep -R env\\( app/` = 0).
 
-`.env.example` saat ini: 52 vars (`grep -E "^[A-Z_]+=" .env.example | wc -l` = 52), sudah cover flow utama. Tidak perlu tambah kecuali mau ekspos `DB_TIMEZONE` (default Asia/Jakarta di config/database.php pgsql).
+`.env.example` saat ini: 57 vars (`grep -E "^[A-Z_]+=" .env.example | wc -l` = 57), sudah cover flow utama termasuk MYSQL_* dan DB_EXTERNAL_PORT untuk compose.
 
 ## 4. Cara Run / Build
 
@@ -64,7 +66,7 @@ LOG_CHANNEL, LOG_LEVEL
 
 ```bash
 cp .env.example .env
-# edit DB_* pgsql, APP_URL
+# edit APP_URL; DB_HOST=mysql sudah default untuk Docker (127.0.0.1 hanya untuk bare metal tanpa compose)
 composer install
 npm install
 php artisan key:generate
@@ -103,7 +105,7 @@ php artisan reverb:start --host=0.0.0.0 --port=8080 &  # jika pakai realtime
 # Jangan pakai schedule:run sebagai default sebelum Opsi A terpenuhi — akan no-op.
 ```
 
-Test prod: `php artisan test` (pakai sqlite memory, tidak butuh pgsql).
+Test prod: `php artisan test` (pakai sqlite memory, tidak butuh MySQL).
 
 ## 5. Migration & Seeder
 
@@ -128,7 +130,7 @@ Test prod: `php artisan test` (pakai sqlite memory, tidak butuh pgsql).
 ```
 
 Seeders (DatabaseSeeder urutan): RolesSeeder → OwnerSeeder → SettingsSeeder → DummyDataSeeder.
-`php artisan migrate:status` di env ini butuh pgsql (php tidak tersedia di runner ini, tapi file migrasi lengkap). Di CI/testing pakai `DB_CONNECTION=sqlite DB_DATABASE=:memory:` sudah lolos.
+`php artisan migrate:status` butuh PHP + koneksi MySQL (config/database.php default mysql). Di CI/testing pakai `DB_CONNECTION=sqlite DB_DATABASE=:memory:` sudah lolos.
 
 Catatan: `late_fee_per_day` di kontrak di-snapshot dari settings saat kontrak dibuat — ganti settings tidak retroaktif.
 
@@ -139,13 +141,13 @@ Catatan: `late_fee_per_day` di kontrak di-snapshot dari settings saat kontrak di
 | php artisan serve | 8000 | APP_URL | ya |
 | Vite HMR | 5173 | vite.config.js default | dev saja |
 | Reverb WS | 8080 | REVERB_PORT / REVERB_SERVER_PORT | opsional (BROADCAST_CONNECTION=reverb) |
-| PostgreSQL | 5432 | DB_PORT | ya (prod/dev) |
+| MySQL | 3306 (host via DB_EXTERNAL_PORT) | DB_PORT / DB_EXTERNAL_PORT | ya (prod/dev) |
 | Queue worker | — | QUEUE_CONNECTION=database (tabel jobs) | ya (database driver, tanpa Redis) |
 | Storage | — | FILESYSTEM_DISK=public → storage/app/public, symlink public/storage | ya |
 | Redis | 6379 | REDIS_* | tidak, hanya jika scaling Reverb atau queue redis |
 | Mail | 2525 (log driver default) | MAIL_* | tidak, default log |
 
-Tidak ada dependency eksternal wajib selain Postgres. Reverb scaling butuh Redis.
+Tidak ada dependency eksternal wajib selain MySQL. Reverb scaling butuh Redis.
 
 ## 7. Scheduler
 
@@ -158,7 +160,7 @@ Belum terdaftar di `routes/console.php` (file hanya `inspire`). Jadi `php artisa
 
 - [ ] `.env` terisi: APP_KEY, APP_URL, DB_*, MAIL_FROM, REVERB_* (jika pakai), VITE_REVERB_*
 - [ ] `php artisan key:generate` & `php artisan storage:link`
-- [ ] DB pgsql buat + user + `php artisan migrate --force` (cek `migrate:status` all Ran)
+- [ ] DB mysql buat + user + `php artisan migrate --force` (cek `migrate:status` all Ran)
 - [ ] Seed minimal `RolesSeeder, OwnerSeeder, SettingsSeeder` — jangan DummyData di prod
 - [ ] `npm run build` sukses, `public/build/manifest.json` ada
 - [ ] `php artisan config:cache route:cache view:cache` (prod)
@@ -171,7 +173,51 @@ Belum terdaftar di `routes/console.php` (file hanya `inspire`). Jadi `php artisa
 
 ## 9. Temuan / Risiko
 
-- `.env.example` sudah memadai — tidak perlu patch besar. Opsional tambahkan komentar `DB_TIMEZONE`.
+- `.env.example` sudah memadai — 57 vars cover compose (DB_* + MYSQL_* + DB_EXTERNAL_PORT).
 - `public/build` belum ada di repo — wajar, harus build di deploy.
 - Scheduler overdue belum wired — mudah terlewat, harus cron/schedule.
-- No Docker — deploy bare metal/VM harus siapkan PHP 8.2 + ext + Postgres manual.
+- Bare metal/VM: siapkan PHP 8.2+ + ext + MySQL 8 manual jika tidak pakai Docker.
+
+## 10. Migrasi Data ke MySQL (sqlite/pgsql -> mysql)
+
+Migrations repo ini DB-agnostic (tidak ada tipe pgsql-specific) — cara aman pindah data lama ke MySQL: fresh migrate + seed ulang, bukan dump SQL mentah.
+
+```bash
+# Opsi A — fresh migrate + seed (recommended, data lama tidak dibawa)
+cp .env.example .env   # DB_HOST=mysql, DB_PORT=3306
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan db:seed --class=RolesSeeder
+docker compose exec app php artisan db:seed --class=OwnerSeeder
+docker compose exec app php artisan db:seed --class=SettingsSeeder
+# DummyDataSeeder hanya untuk dev, jangan di prod
+
+# Opsi B — bawa data lama (sqlite/pgsql) via CSV per tabel
+# 1. Export tiap tabel dari DB lama ke CSV (contoh sqlite):
+#    sqlite3 database.sqlite "SELECT * FROM users;" -header -csv > users.csv
+#    ulangi untuk vehicles, bookings, rental_contracts, settings, dst.
+#    Untuk pgsql: \copy (SELECT * FROM users) TO 'users.csv' CSV HEADER
+# 2. Import ke MySQL (urut parent dulu: users, vehicles, bookings, rental_contracts):
+#    mysql -h 127.0.0.1 -P ${DB_EXTERNAL_PORT:-3306} -u $DB_USERNAME -p $DB_DATABASE \
+#      -e "LOAD DATA LOCAL INFILE 'users.csv' INTO TABLE users FIELDS TERMINATED BY ',' ENCLOSED BY '\"' IGNORE 1 ROWS;"
+# 3. Verifikasi row count per tabel sama di kedua sisi sebelum go-live.
+# Catatan: `like` di repo case-insensitive di MySQL (utf8mb4_unicode_ci) — hasil search bisa sedikit berbeda vs pgsql `ilike` di edge case unicode.
+```
+
+## 11. Docker Production Notes
+
+```bash
+# Prod: jangan pakai default .env — set eksplisit
+APP_ENV=production APP_DEBUG=false APP_URL=https://...
+DB_HOST=mysql DB_PORT=3306 DB_DATABASE=... DB_USERNAME=... DB_PASSWORD=...
+SKIP_MIGRATIONS=false   # entrypoint auto-migrate; set true jika migrasi dikontrol manual/CI
+```
+
+- Env prod vs dev: `APP_ENV=production` trigger `config/route/view:cache` di entrypoint; dev skip cache agar fast reload. `APP_DEBUG=false`, `LOG_LEVEL=warning` di prod.
+- Reverb di Docker: service `app` hanya jalankan `artisan serve` via CMD. Jalankan Reverb sebagai proses terpisah (container kedua dengan command override atau host terpisah):
+  `docker compose run --service-ports app php artisan reverb:start --host=0.0.0.0 --port=8080`
+  Pastikan `REVERB_HOST` mengarah ke host yang bisa dijangkau browser, bukan `127.0.0.1` dalam container.
+- Queue worker di Docker: QUEUE_CONNECTION=database default; jalankan worker terpisah agar notifikasi/overdue tidak antre di serve:
+  `docker compose run app php artisan queue:work --tries=1`
+  Atau tambah service `worker` di compose dengan command tersebut untuk prod.
+- Scheduler overdue (`app:check-overdue`): cron host tetap diperlukan — container tidak jalankan scheduler sendiri. Lihat section Prod/Staging Opsi A/B.

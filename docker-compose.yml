@@ -4,6 +4,8 @@ services:
     container_name: maju-jaya-app
     restart: unless-stopped
     env_file: .env
+    environment:
+      - DB_HOST=mysql
     ports:
       - "${APP_PORT:-4001}:8000"
     volumes:
@@ -20,16 +22,16 @@ services:
     container_name: maju-jaya-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-laravel}"
-      MYSQL_DATABASE: "${DB_DATABASE:-maju_jaya_rental}"
-      MYSQL_USER: "${DB_USERNAME:-laravel}"
-      MYSQL_PASSWORD: "${DB_PASSWORD:-laravel}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:-laravel}}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-${DB_DATABASE:-maju_jaya_rental}}"
+      MYSQL_USER: "${MYSQL_USER:-${DB_USERNAME:-laravel}}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-${DB_PASSWORD:-laravel}}"
     ports:
       - "${DB_EXTERNAL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_PASSWORD:-laravel}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:-laravel}}"]
       interval: 10s
       timeout: 5s
       retries: 10
