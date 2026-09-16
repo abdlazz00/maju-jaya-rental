@@ -13,9 +13,9 @@ class BookingRepository
             ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($filters['search'] ?? null, fn ($q, $s) =>
                 $q->where(function ($query) use ($s) {
-                    $query->where('booking_number', 'ilike', "%{$s}%")
-                          ->orWhere('customer_name', 'ilike', "%{$s}%")
-                          ->orWhere('customer_phone', 'ilike', "%{$s}%");
+                    $query->where('booking_number', 'like', "%{$s}%")
+                          ->orWhere('customer_name', 'like', "%{$s}%")
+                          ->orWhere('customer_phone', 'like', "%{$s}%");
                 })
             )
             ->when($filters['date'] ?? null, fn ($q, $d) =>

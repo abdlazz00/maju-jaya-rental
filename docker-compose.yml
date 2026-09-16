@@ -1,0 +1,49 @@
+services:
+  app:
+    build: .
+    container_name: maju-jaya-app
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${APP_PORT:-4001}:8000"
+    volumes:
+      - storage_data:/var/www/html/storage/app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [maju-jaya]
+    # php artisan serve — no PHP_CLI_SERVER_WORKERS trick needed; serve handles concurrency outside built-in server only when behind proxy, but entrypoint does queue:work & migrate
+    # For prod, replace command with php-fpm + nginx (see DEPLOY.md).
+
+  mysql:
+    image: mysql:8.0
+    container_name: maju-jaya-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-laravel}"
+      MYSQL_DATABASE: "${DB_DATABASE:-maju_jaya_rental}"
+      MYSQL_USER: "${DB_USERNAME:-laravel}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-laravel}"
+    ports:
+      - "${DB_EXTERNAL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_PASSWORD:-laravel}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [maju-jaya]
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-time-zone=+07:00
+
+volumes:
+  mysql_data:
+  storage_data:
+
+networks:
+  maju-jaya:
+    driver: bridge

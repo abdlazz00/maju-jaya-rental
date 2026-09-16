@@ -6,11 +6,11 @@ Monolitik Laravel 12 + Vue 3 Inertia. DB prod/dev PostgreSQL, test SQLite :memor
 
 | Layer | Detail | Sumber |
 |---|---|---|
-| PHP | ^8.2 | composer.json |
+| PHP | ^8.2 (Container runs 8.3) | composer.json, Dockerfile |
 | Laravel | ^12.0 | composer.json |
-| DB prod/dev | pgsql (pdo_pgsql) | config/database.php, .env.example |
+| DB prod/dev | MySQL 8.0 (atau PostgreSQL/MariaDB) | config/database.php, .env.example, docker-compose.yml |
 | DB test | sqlite :memory: | phpunit.xml |
-| Node | >=20, npm | README, package.json |
+| Node | >=20, npm | README, package.json, Dockerfile |
 | Vite | ^6.0.11 + @tailwindcss/vite ^4 + laravel-vite-plugin ^1.2 | vite.config.js |
 | CSS | Tailwind ^4 | vite.config.js |
 | Frontend | Vue ^3.5 + @inertiajs/vue3 ^3.4 + PrimeVue ^4.5 + @vueuse/motion | package.json |
@@ -19,13 +19,26 @@ Monolitik Laravel 12 + Vue 3 Inertia. DB prod/dev PostgreSQL, test SQLite :memor
 | Auth/RBAC | spatie/laravel-permission ^8.0 (owner/admin/customer) | composer.json |
 | Test | pest ^3.8 + pest-plugin-laravel ^3.2 | composer.json |
 
-No Dockerfile / docker-compose.yaml di repo (grep 0 match).
+Docker artefacts tersedia di repo: `Dockerfile`, `docker-compose.yml`, `docker/entrypoint.sh`.
 
 ## 2. Dependency & Requirement
 
-PHP ext wajib: pdo_pgsql, pdo_sqlite/sqlite3 (test), mbstring, openssl, bcmath, ctype, fileinfo, tokenizer, xml — Laravel 12 default.
+PHP ext wajib: pdo_mysql (atau pdo_pgsql), pdo_sqlite/sqlite3 (test), mbstring, openssl, bcmath, ctype, fileinfo, tokenizer, xml, gd — Laravel 12 default.
 Composer >=2, Node >=20.
-PostgreSQL server. Redis opsional (hanya jika REVERB_SCALING_ENABLED=true atau QUEUE=redis).
+Database: MySQL 8+ (atau PostgreSQL 15+). Redis opsional (hanya jika REVERB_SCALING_ENABLED=true atau QUEUE=redis).
+
+### Deploy via Docker (Recommended)
+
+```bash
+# 1. Copy env dan sesuaikan
+cp .env.example .env
+
+# 2. Start container stack (app + MySQL)
+docker compose up -d --build
+
+# 3. Cek logs migrasi & seeding otomatis
+docker compose logs -f app
+```
 
 ## 3. Environment Variables
 

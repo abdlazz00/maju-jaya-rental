@@ -19,9 +19,9 @@ class VehicleRepository
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->when($filters['search'] ?? null, fn ($q, $s) =>
                 $q->where(function ($query) use ($s) {
-                    $query->where('brand', 'ilike', "%{$s}%")
-                          ->orWhere('model', 'ilike', "%{$s}%")
-                          ->orWhere('license_plate', 'ilike', "%{$s}%");
+                    $query->where('brand', 'like', "%{$s}%")
+                          ->orWhere('model', 'like', "%{$s}%")
+                          ->orWhere('license_plate', 'like', "%{$s}%");
                 })
             )
             ->latest()

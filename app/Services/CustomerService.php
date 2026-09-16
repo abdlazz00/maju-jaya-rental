@@ -20,10 +20,10 @@ class CustomerService
         return User::role('customer')
             ->when($filters['search'] ?? null, function ($q, $search) {
                 $q->where(function ($sq) use ($search) {
-                    $sq->where('name', 'ilike', "%{$search}%")
-                       ->orWhere('email', 'ilike', "%{$search}%")
-                       ->orWhere('phone', 'ilike', "%{$search}%")
-                       ->orWhere('nik', 'ilike', "%{$search}%");
+                    $sq->where('name', 'like', "%{$search}%")
+                       ->orWhere('email', 'like', "%{$search}%")
+                       ->orWhere('phone', 'like', "%{$search}%")
+                       ->orWhere('nik', 'like', "%{$search}%");
                 });
             })
             ->latest()

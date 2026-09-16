@@ -13,10 +13,10 @@ class ContractRepository
             ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($filters['search'] ?? null, fn ($q, $s) =>
                 $q->whereHas('booking', fn ($bq) =>
-                    $bq->where('customer_name',  'ilike', "%{$s}%")
-                       ->orWhere('booking_number', 'ilike', "%{$s}%")
+                    $bq->where('customer_name',  'like', "%{$s}%")
+                       ->orWhere('booking_number', 'like', "%{$s}%")
                 )
-                ->orWhere('contract_number', 'ilike', "%{$s}%")
+                ->orWhere('contract_number', 'like', "%{$s}%")
             )
             ->latest()
             ->paginate($perPage)

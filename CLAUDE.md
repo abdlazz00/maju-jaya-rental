@@ -28,10 +28,10 @@ php artisan app:check-overdue                       # Check late contracts + not
 ```
 
 **Key env notes:**
-- Dev DB: PostgreSQL (`DB_CONNECTION=pgsql`, database `maju_jaya_rental`)
+- Dev/Prod DB: MySQL (`DB_CONNECTION=mysql`, port 3306) atau PostgreSQL
 - Test DB: SQLite in-memory (overridden in `phpunit.xml` — no extra config needed)
-- `ilike` is used in repositories (PostgreSQL case-insensitive) — tests work because SQLite treats `ilike` as `like`
-- Reverb WebSocket is optional for local dev; notification errors are silenced in controller try/catch
+- `like` digunakan di repositories (MySQL utf8mb4_unicode_ci & SQLite case-insensitive)
+- Docker: `Dockerfile`, `docker-compose.yml`, `docker/entrypoint.sh` siap pakai
 
 ## Architecture
 
